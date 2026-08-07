@@ -430,7 +430,7 @@ public struct BrowserCookieKeychainPromptContext: Sendable {
 }
 
 public enum BrowserCookieKeychainPromptHandler {
-    public nonisolated static var handler: ((BrowserCookieKeychainPromptContext) -> Void)?
+    public static var handler: ((BrowserCookieKeychainPromptContext) -> Void)?
 }
 
 #endif

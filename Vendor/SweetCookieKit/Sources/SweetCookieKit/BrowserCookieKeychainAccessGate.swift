@@ -3,7 +3,7 @@ import Foundation
 #if os(macOS)
 /// Opt-in switch for disabling Keychain access in host apps.
 public enum BrowserCookieKeychainAccessGate {
-    public nonisolated static var isDisabled: Bool = false
+    public static var isDisabled: Bool = false
 
     /// Controls whether Chromium cookie decryption may promote a no-UI Keychain read to an interactive one.
     ///

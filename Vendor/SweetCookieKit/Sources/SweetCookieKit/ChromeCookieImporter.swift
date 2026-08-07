@@ -15,7 +15,7 @@ import SQLite3
 ///   AES-CBC + PBKDF2. This is inherently brittle across Chromium changes; keep it best-effort.
 enum ChromeCookieImporter {
     private static let chromeSafeStorageKeyLock = NSLock()
-    private nonisolated static var cachedChromeSafeStorageKeys: [Browser: Data] = [:]
+    private static var cachedChromeSafeStorageKeys: [Browser: Data] = [:]
 
     enum ImportError: LocalizedError {
         case cookieDBNotFound(path: String)
