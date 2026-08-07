@@ -143,7 +143,7 @@ PY
 
 KEYBOARD_SHORTCUTS_UTIL="$ROOT/.build/checkouts/KeyboardShortcuts/Sources/KeyboardShortcuts/Utilities.swift"
 if [[ ! -f "$KEYBOARD_SHORTCUTS_UTIL" ]]; then
-  swift build -c "$CONF" --arch "${ARCH_LIST[0]}"
+  swift build -c "$CONF" --arch "${ARCH_LIST[0]}" --product CodexBar
 fi
 patch_keyboard_shortcuts
 
@@ -198,7 +198,9 @@ stage_build_products() {
 }
 
 for ARCH in "${ARCH_LIST[@]}"; do
-  swift build -c "$CONF" --arch "$ARCH"
+  for PRODUCT in CodexBar CodexBarCLI CodexBarClaudeWatchdog; do
+    swift build -c "$CONF" --arch "$ARCH" --product "$PRODUCT"
+  done
   stage_build_products "$ARCH"
 done
 
