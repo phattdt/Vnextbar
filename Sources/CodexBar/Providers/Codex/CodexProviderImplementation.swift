@@ -53,6 +53,7 @@ struct CodexProviderImplementation: ProviderImplementation {
         }
     }
 
+    @MainActor
     func makeRuntime() -> (any ProviderRuntime)? {
         CodexProviderRuntime()
     }

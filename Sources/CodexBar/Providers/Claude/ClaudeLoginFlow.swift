@@ -15,11 +15,12 @@ extension StatusItemController {
     }
 
     func runClaudeLoginFlow(loginRunner: ClaudeLoginFlowRunner) async -> Bool {
-        let phaseHandler: @Sendable (ClaudeLoginRunner.Phase) -> Void = { [weak self] phase in
+        let controller = self
+        let phaseHandler: @Sendable (ClaudeLoginRunner.Phase) -> Void = { phase in
             Task { @MainActor in
                 switch phase {
-                case .requesting: self?.loginPhase = .requesting
-                case .waitingBrowser: self?.loginPhase = .waitingBrowser
+                case .requesting: controller.loginPhase = .requesting
+                case .waitingBrowser: controller.loginPhase = .waitingBrowser
                 }
             }
         }

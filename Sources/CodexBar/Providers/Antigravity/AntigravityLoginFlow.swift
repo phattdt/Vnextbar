@@ -4,18 +4,19 @@ import CodexBarCore
 extension StatusItemController {
     func runAntigravityLoginFlow() async {
         let store = self.store
-        let phaseHandler: @Sendable (AntigravityLoginRunner.Phase) -> Void = { [weak self] phase in
+        let controller = self
+        let phaseHandler: @Sendable (AntigravityLoginRunner.Phase) -> Void = { phase in
             Task { @MainActor in
                 switch phase {
                 case .waitingBrowser:
-                    self?.loginPhase = .waitingBrowser
+                    controller.loginPhase = .waitingBrowser
                 }
             }
         }
         let result = await AntigravityLoginRunner.run(onPhaseChange: phaseHandler) {
             Task { @MainActor in
                 if let credentials = try? AntigravityOAuthCredentialsStore().load() {
-                    self.store.settings.upsertAntigravityOAuthAccount(credentials)
+                    store.settings.upsertAntigravityOAuthAccount(credentials)
                 }
                 await store.refresh()
                 CodexBarLog.logger(LogCategories.login).info("Auto-refreshed after Antigravity auth")

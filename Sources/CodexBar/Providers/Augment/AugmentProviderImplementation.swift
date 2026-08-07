@@ -31,6 +31,7 @@ struct AugmentProviderImplementation: ProviderImplementation {
         }
     }
 
+    @MainActor
     func makeRuntime() -> (any ProviderRuntime)? {
         AugmentProviderRuntime()
     }

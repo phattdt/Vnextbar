@@ -151,11 +151,15 @@ struct PreferencesView: View {
             maxWidth: SettingsPane.sidebarMaxWidth)
             .frame(width: SidebarResizeHandleView.grabWidth)
             .ignoresSafeArea()
+        #if compiler(>=6.0)
         if #available(macOS 15.0, *) {
             handle.pointerStyle(.columnResize)
         } else {
             handle
         }
+        #else
+        handle
+        #endif
     }
 
     @ViewBuilder
@@ -234,8 +238,8 @@ enum SettingsWindowAppearance {
 
     static func refresh(
         _ window: NSWindow,
-        application: NSApplication = NSApp,
-        scheduleReset: ResetScheduler = Self.scheduleReset)
+        application: NSApplication,
+        scheduleReset: ResetScheduler)
     {
         SettingsWindowSizing.enforceMinimumSize(window)
         window.appearanceSource = application
@@ -249,6 +253,14 @@ enum SettingsWindowAppearance {
             window?.appearance = nil
             window?.viewsNeedDisplay = true
         }
+    }
+
+    static func refresh(_ window: NSWindow) {
+        self.refresh(window, application: NSApp, scheduleReset: self.scheduleReset)
+    }
+
+    static func refresh(_ window: NSWindow, scheduleReset: @escaping ResetScheduler) {
+        self.refresh(window, application: NSApp, scheduleReset: scheduleReset)
     }
 
     static func scheduleReset(_ action: @escaping ResetAction) {
@@ -279,7 +291,16 @@ final class SettingsWindowAppearanceView: NSView {
     private var colorScheme: ColorScheme?
     private var windowTitle: String?
 
-    init(scheduleReset: @escaping SettingsWindowAppearance.ResetScheduler = SettingsWindowAppearance.scheduleReset) {
+    override init(frame frameRect: NSRect) {
+        self.scheduleReset = SettingsWindowAppearance.scheduleReset
+        super.init(frame: frameRect)
+    }
+
+    convenience init() {
+        self.init(frame: .zero)
+    }
+
+    init(scheduleReset: @escaping SettingsWindowAppearance.ResetScheduler) {
         self.scheduleReset = scheduleReset
         super.init(frame: .zero)
     }

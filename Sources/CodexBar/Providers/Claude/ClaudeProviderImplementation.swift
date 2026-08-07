@@ -49,6 +49,7 @@ struct ClaudeProviderImplementation: ProviderImplementation {
         }
     }
 
+    @MainActor
     func makeRuntime() -> (any ProviderRuntime)? {
         ClaudeProviderRuntime()
     }

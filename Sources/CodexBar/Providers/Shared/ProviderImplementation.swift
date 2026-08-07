@@ -30,6 +30,7 @@ protocol ProviderImplementation: Sendable {
 
     func detectVersion(context: ProviderVersionContext) async -> String?
 
+    @MainActor
     func makeRuntime() -> (any ProviderRuntime)?
 
     /// Optional provider-specific settings toggles to render in the Providers pane.
@@ -127,6 +128,7 @@ extension ProviderImplementation {
         return detector?(context.browserDetection)
     }
 
+    @MainActor
     func makeRuntime() -> (any ProviderRuntime)? {
         nil
     }
