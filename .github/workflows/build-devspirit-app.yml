@@ -1,0 +1,64 @@
+name: Build DevSpirit macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-devspirit-app.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devspirit-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-intel:
+    name: Build macOS 13 Intel app
+    runs-on: macos-14
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Select Xcode 15.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in /Applications/Xcode_15.2.app /Applications/Xcode_15.2.0.app; do
+            if [[ -d "$candidate" ]]; then
+              sudo xcode-select -s "$candidate/Contents/Developer"
+              echo "DEVELOPER_DIR=$candidate/Contents/Developer" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version | grep -q '^Xcode 15.2$'
+          xcodebuild -version
+          swift --version
+
+      - name: Package ad-hoc signed Intel app
+        shell: bash
+        env:
+          ARCHES: x86_64
+          CODEXBAR_SIGNING: adhoc
+        run: ./Scripts/package_app.sh release
+
+      - name: Create downloadable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ditto -c -k --sequesterRsrc --keepParent CodexBar.app Vnextbar-macos13-intel.zip
+          shasum -a 256 Vnextbar-macos13-intel.zip > Vnextbar-macos13-intel.zip.sha256
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Vnextbar-macos13-intel
+          path: |
+            Vnextbar-macos13-intel.zip
+            Vnextbar-macos13-intel.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
