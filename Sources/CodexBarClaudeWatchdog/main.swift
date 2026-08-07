@@ -6,8 +6,8 @@ private enum WatchdogExitCode {
     static let spawnFailed: Int32 = 70
 }
 
-private nonisolated var globalChildPID: pid_t = 0
-private nonisolated var globalShouldTerminate: Int32 = 0
+private var globalChildPID: pid_t = 0
+private var globalShouldTerminate: Int32 = 0
 
 private func usageAndExit() -> Never {
     fputs("Usage: CodexBarClaudeWatchdog -- <binary> [args...]\n", stderr)
