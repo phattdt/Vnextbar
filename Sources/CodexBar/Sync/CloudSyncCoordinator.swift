@@ -1,7 +1,7 @@
 import CloudKit
 import CodexBarCore
+import Combine
 import Foundation
-import Observation
 
 @MainActor
 final class CloudSyncCoordinator {
@@ -14,6 +14,7 @@ final class CloudSyncCoordinator {
     private var snapshotObserver: NSObjectProtocol?
     private var accountObserver: NSObjectProtocol?
     private var resumeTask: Task<Void, Never>?
+    private var settingsObservationCancellable: AnyCancellable?
     private var observedEnabled: Bool
 
     init(
@@ -127,15 +128,9 @@ final class CloudSyncCoordinator {
     }
 
     private func observeSettings() {
-        withObservationTracking {
-            _ = self.settings.iCloudSyncEnabled
-            _ = self.settings.iCloudSyncIncludeSecrets
-            _ = self.settings.iCloudSyncSnapshotsEnabled
-            _ = self.settings.syncedPreferences
-        } onChange: { [weak self] in
+        self.settingsObservationCancellable = self.settings.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeSettings()
                 let enabled = self.settings.iCloudSyncEnabled
                 if enabled != self.observedEnabled {
                     self.observedEnabled = enabled

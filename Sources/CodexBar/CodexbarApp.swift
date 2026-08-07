@@ -1,7 +1,7 @@
 import AppKit
 import CodexBarCore
+import Combine
 import KeyboardShortcuts
-import Observation
 import QuartzCore
 import Security
 import SwiftUI
@@ -28,12 +28,13 @@ enum CodexBarEntryPoint {
     }
 }
 
+@MainActor
 struct CodexBarApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var settings: SettingsStore
-    @State private var store: UsageStore
-    @State private var managedCodexAccountCoordinator: ManagedCodexAccountCoordinator
-    @State private var codexAccountPromotionCoordinator: CodexAccountPromotionCoordinator
+    @StateObject private var settings: SettingsStore
+    @StateObject private var store: UsageStore
+    @StateObject private var managedCodexAccountCoordinator: ManagedCodexAccountCoordinator
+    @StateObject private var codexAccountPromotionCoordinator: CodexAccountPromotionCoordinator
     private let preferencesSelection: PreferencesSelection
     private let account: AccountInfo
 
@@ -83,10 +84,10 @@ struct CodexBarApp: App {
             usageStore: store,
             managedAccountCoordinator: managedCodexAccountCoordinator)
         self.preferencesSelection = preferencesSelection
-        _settings = State(wrappedValue: settings)
-        _store = State(wrappedValue: store)
-        _managedCodexAccountCoordinator = State(wrappedValue: managedCodexAccountCoordinator)
-        _codexAccountPromotionCoordinator = State(wrappedValue: codexAccountPromotionCoordinator)
+        _settings = StateObject(wrappedValue: settings)
+        _store = StateObject(wrappedValue: store)
+        _managedCodexAccountCoordinator = StateObject(wrappedValue: managedCodexAccountCoordinator)
+        _codexAccountPromotionCoordinator = StateObject(wrappedValue: codexAccountPromotionCoordinator)
         self.account = account
         CodexBarLog.setLogLevel(settings.debugLogLevel)
         self.appDelegate.configure(.init(
@@ -176,10 +177,9 @@ final class DisabledUpdaterController: UpdaterProviding {
 }
 
 @MainActor
-@Observable
-final class UpdateStatus {
+final class UpdateStatus: ObservableObject {
     static let disabled = UpdateStatus()
-    var isUpdateReady: Bool
+    @Published var isUpdateReady: Bool
 
     init(isUpdateReady: Bool = false) {
         self.isUpdateReady = isUpdateReady

@@ -138,7 +138,7 @@ actor CLIServeOperationCoordinator<Value: Sendable> {
 
     func snapshot() -> Snapshot {
         let operations = self.slots.values.flatMap { slot in
-            [slot.active, slot.pending].compactMap(\.self)
+            [slot.active, slot.pending].compactMap { $0 }
         }
         return Snapshot(
             operationCount: operations.count,
@@ -157,31 +157,46 @@ actor CLIServeOperationCoordinator<Value: Sendable> {
         let waiterID = UUID()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
-                guard !Task.isCancelled, !self.isShutDown, !self.isExpired(request.deadline) else {
-                    continuation.resume(returning: request.timeoutValue)
-                    return
+                Task {
+                    await self.registerActive(
+                        request,
+                        generation: generation,
+                        waiterID: waiterID,
+                        continuation: continuation)
                 }
-
-                var operation = self.makeOperation(
-                    request,
-                    generation: generation,
-                    waiter: Waiter(
-                        id: waiterID,
-                        continuation: continuation,
-                        timeoutValue: request.timeoutValue))
-                operation.sourceTask = self.makeSourceTask(
-                    key: request.key,
-                    generation: generation,
-                    makeValue: request.makeValue)
-                operation.deadlineTask = self.makeDeadlineTask(
-                    key: request.key,
-                    generation: generation,
-                    deadline: request.deadline)
-                self.slots[request.key] = Slot(active: operation, pending: nil)
             }
         } onCancel: {
             Task { await self.cancelWaiter(id: waiterID, for: request.key) }
         }
+    }
+
+    private func registerActive(
+        _ request: OperationRequest,
+        generation: UInt64,
+        waiterID: UUID,
+        continuation: CheckedContinuation<Value, Never>)
+    {
+        guard !self.isShutDown, !self.isExpired(request.deadline) else {
+            continuation.resume(returning: request.timeoutValue)
+            return
+        }
+
+        var operation = self.makeOperation(
+            request,
+            generation: generation,
+            waiter: Waiter(
+                id: waiterID,
+                continuation: continuation,
+                timeoutValue: request.timeoutValue))
+        operation.sourceTask = self.makeSourceTask(
+            key: request.key,
+            generation: generation,
+            makeValue: request.makeValue)
+        operation.deadlineTask = self.makeDeadlineTask(
+            key: request.key,
+            generation: generation,
+            deadline: request.deadline)
+        self.slots[request.key] = Slot(active: operation, pending: nil)
     }
 
     private func installPending(_ request: OperationRequest) async -> Value {
@@ -193,81 +208,111 @@ actor CLIServeOperationCoordinator<Value: Sendable> {
         let waiterID = UUID()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
-                guard !Task.isCancelled, !self.isShutDown, !self.isExpired(request.deadline) else {
-                    continuation.resume(returning: request.timeoutValue)
-                    return
+                Task {
+                    await self.registerPending(
+                        request,
+                        generation: generation,
+                        waiterID: waiterID,
+                        continuation: continuation)
                 }
-                guard var slot = self.slots[request.key], slot.active != nil else {
-                    continuation.resume(returning: request.timeoutValue)
-                    return
-                }
-
-                var operation = self.makeOperation(
-                    request,
-                    generation: generation,
-                    waiter: Waiter(
-                        id: waiterID,
-                        continuation: continuation,
-                        timeoutValue: request.timeoutValue))
-                operation.deadlineTask = self.makeDeadlineTask(
-                    key: request.key,
-                    generation: generation,
-                    deadline: request.deadline)
-                slot.pending = operation
-                self.slots[request.key] = slot
             }
         } onCancel: {
             Task { await self.cancelWaiter(id: waiterID, for: request.key) }
         }
     }
 
+    private func registerPending(
+        _ request: OperationRequest,
+        generation: UInt64,
+        waiterID: UUID,
+        continuation: CheckedContinuation<Value, Never>)
+    {
+        guard !self.isShutDown, !self.isExpired(request.deadline) else {
+            continuation.resume(returning: request.timeoutValue)
+            return
+        }
+        guard var slot = self.slots[request.key], slot.active != nil else {
+            continuation.resume(returning: request.timeoutValue)
+            return
+        }
+
+        var operation = self.makeOperation(
+            request,
+            generation: generation,
+            waiter: Waiter(
+                id: waiterID,
+                continuation: continuation,
+                timeoutValue: request.timeoutValue))
+        operation.deadlineTask = self.makeDeadlineTask(
+            key: request.key,
+            generation: generation,
+            deadline: request.deadline)
+        slot.pending = operation
+        self.slots[request.key] = slot
+    }
+
     private func awaitValue(for request: OperationRequest, target: WaitTarget) async -> Value {
         let waiterID = UUID()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
-                guard !Task.isCancelled, !self.isShutDown, !self.isExpired(request.deadline),
-                      var slot = self.slots[request.key]
-                else {
-                    continuation.resume(returning: request.timeoutValue)
-                    return
+                Task {
+                    await self.registerWaiter(
+                        request,
+                        target: target,
+                        waiterID: waiterID,
+                        continuation: continuation)
                 }
-
-                let waiter = Waiter(
-                    id: waiterID,
-                    continuation: continuation,
-                    timeoutValue: request.timeoutValue)
-                switch target {
-                case .active:
-                    guard var operation = slot.active,
-                          operation.fingerprint == request.fingerprint,
-                          operation.phase != .timedOut
-                    else {
-                        continuation.resume(returning: request.timeoutValue)
-                        return
-                    }
-                    guard self.canJoinAccepting(operation, deadline: request.deadline) else {
-                        continuation.resume(returning: request.timeoutValue)
-                        return
-                    }
-                    self.tightenDeadline(&operation, to: request.deadline, for: request.key)
-                    operation.waiters.append(waiter)
-                    slot.active = operation
-                case .pending:
-                    guard var operation = slot.pending,
-                          operation.fingerprint == request.fingerprint
-                    else {
-                        continuation.resume(returning: request.timeoutValue)
-                        return
-                    }
-                    self.tightenDeadline(&operation, to: request.deadline, for: request.key)
-                    operation.waiters.append(waiter)
-                    slot.pending = operation
-                }
-                self.slots[request.key] = slot
             }
         } onCancel: {
             Task { await self.cancelWaiter(id: waiterID, for: request.key) }
         }
+    }
+
+    private func registerWaiter(
+        _ request: OperationRequest,
+        target: WaitTarget,
+        waiterID: UUID,
+        continuation: CheckedContinuation<Value, Never>)
+    {
+        guard !self.isShutDown, !self.isExpired(request.deadline),
+              var slot = self.slots[request.key]
+        else {
+            continuation.resume(returning: request.timeoutValue)
+            return
+        }
+
+        let waiter = Waiter(
+            id: waiterID,
+            continuation: continuation,
+            timeoutValue: request.timeoutValue)
+        switch target {
+        case .active:
+            guard var operation = slot.active,
+                  operation.fingerprint == request.fingerprint,
+                  operation.phase != .timedOut
+            else {
+                continuation.resume(returning: request.timeoutValue)
+                return
+            }
+            guard self.canJoinAccepting(operation, deadline: request.deadline) else {
+                continuation.resume(returning: request.timeoutValue)
+                return
+            }
+            self.tightenDeadline(&operation, to: request.deadline, for: request.key)
+            operation.waiters.append(waiter)
+            slot.active = operation
+        case .pending:
+            guard var operation = slot.pending,
+                  operation.fingerprint == request.fingerprint
+            else {
+                continuation.resume(returning: request.timeoutValue)
+                return
+            }
+            self.tightenDeadline(&operation, to: request.deadline, for: request.key)
+            operation.waiters.append(waiter)
+            slot.pending = operation
+        }
+        self.slots[request.key] = slot
     }
 
     private func makeOperation(

@@ -15,7 +15,7 @@ public enum MiMoSettingsError: LocalizedError, Sendable, Equatable {
                 "No Xiaomi MiMo browser session found. Log in at platform.xiaomimimo.com first.",
                 details,
             ]
-                .compactMap(\.self)
+                .compactMap { $0 }
                 .joined(separator: " ")
         case .invalidCookie:
             "Xiaomi MiMo requires the api-platform_serviceToken and userId cookies."

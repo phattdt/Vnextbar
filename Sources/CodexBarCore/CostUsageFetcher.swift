@@ -593,7 +593,7 @@ public struct CostUsageFetcher: Sendable {
             }
             if provider == .codex {
                 projects = Self.mergedProjectBreakdowns(
-                    projects + [piDaily.flatMap(Self.unknownProjectBreakdown(from:))].compactMap(\.self))
+                    projects + [piDaily.flatMap(Self.unknownProjectBreakdown(from:))].compactMap { $0 })
                 if piDaily?.data.isEmpty == false {
                     sessions = []
                 }
@@ -775,7 +775,7 @@ public struct CostUsageFetcher: Sendable {
                 coverageSinceKey: coverageSince,
                 coverageUntilKey: coverageUntil)
         }
-        return cachedActivity.flatMap(\.self)
+        return cachedActivity.flatMap { $0 }
     }
 
     static func loadCachedCodexTokenSnapshotResult(
@@ -931,7 +931,7 @@ public struct CostUsageFetcher: Sendable {
                 lastRefreshAt: piMerged || staleSnapshotUpdatedAt != nil ? nil : nativeScanAt,
                 staleSnapshotUpdatedAt: staleSnapshotUpdatedAt)
         }
-        return cachedSnapshot.flatMap(\.self)
+        return cachedSnapshot.flatMap { $0 }
     }
 
     /// Providers whose token-cost snapshot `loadTokenSnapshot` can produce. Cursor is
@@ -956,7 +956,7 @@ public struct CostUsageFetcher: Sendable {
                 historyDays: historyDays,
                 options: CodexLocalProjectUsageIndexer.Options(scannerOptions: options))
         }
-        return cachedSnapshot.flatMap(\.self)?.hidingPersonalInformation(hidePersonalInfo)
+        return cachedSnapshot.flatMap { $0 }?.hidingPersonalInformation(hidePersonalInfo)
     }
 
     static func loadCodexLocalProjectUsageSnapshot(

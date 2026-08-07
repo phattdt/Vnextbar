@@ -65,7 +65,6 @@ public struct LocalAgentSessionScanner: Sendable {
         self.didVisitDirectoryEntry = didVisitDirectoryEntry
     }
 
-    @concurrent
     public func scan(
         now: Date = Date(),
         environment: [String: String] = ProcessInfo.processInfo.environment,
@@ -379,7 +378,7 @@ public struct LocalAgentSessionScanner: Sendable {
     {
         let root = codexHomeDirectory.appendingPathComponent("sessions", isDirectory: true)
         let calendar = Calendar(identifier: .gregorian)
-        let days = [now, calendar.date(byAdding: .day, value: -1, to: now)].compactMap(\.self)
+        let days = [now, calendar.date(byAdding: .day, value: -1, to: now)].compactMap { $0 }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy/MM/dd"

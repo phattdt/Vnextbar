@@ -65,7 +65,7 @@ extension AntigravityStatusProbe {
                     ordered[index] = outcome
                 }
             }
-            return ordered.compactMap(\.self)
+            return ordered.compactMap { $0 }
         }
 
         var snapshots: [AntigravityStatusSnapshot] = []

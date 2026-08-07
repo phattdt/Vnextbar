@@ -1284,8 +1284,9 @@ private enum ClaudeWebExtraUsageCost {
         request.timeoutInterval = spec.requestTimeout
 
         let transport = ClaudeWebHTTPTransport.current
+        let immutableRequest = request
         let sourceTask = Task<ProviderHTTPResponse, Error> {
-            try await transport.response(for: request)
+            try await transport.response(for: immutableRequest)
         }
         let race = BoundedTaskJoin(sourceTask: sourceTask)
         switch await race.value(joinGrace: spec.joinGrace) {

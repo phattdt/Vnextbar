@@ -170,7 +170,7 @@ public struct Sub2APIUsageSnapshot: Sendable, Equatable {
     }
 
     private static func countString(_ value: Int) -> String {
-        value.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
+        FoundationFormattingCompatibility.groupedInteger(value)
     }
 
     private static func windowMinutes(_ window: String) -> Int? {
@@ -301,8 +301,9 @@ public struct Sub2APIUsageFetcher: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 15
 
+        let immutableRequest = request
         let responseTask = Task {
-            try await transport.response(for: request)
+            try await transport.response(for: immutableRequest)
         }
         let response: ProviderHTTPResponse = switch await BoundedTaskJoin(sourceTask: responseTask)
             .value(joinGrace: timeout)

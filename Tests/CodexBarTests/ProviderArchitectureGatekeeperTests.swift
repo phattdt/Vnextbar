@@ -259,10 +259,10 @@ struct ProviderArchitectureGatekeeperTests {
             failures.append(contentsOf: result)
         }
 
-        for constructs in constructsByPath.values.flatMap(\.self) {
+        for constructs in constructsByPath.values.flatMap { $0 } {
             failures.append("\(constructs.path): allowlisted construct file does not exist in a shipped Swift target")
         }
-        for suppression in suppressionsByPath.values.flatMap(\.self) {
+        for suppression in suppressionsByPath.values.flatMap { $0 } {
             failures.append("\(suppression.path): suppressed reference file does not exist in a shipped Swift target")
         }
 

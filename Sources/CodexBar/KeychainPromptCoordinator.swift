@@ -90,7 +90,7 @@ enum KeychainPromptCoordinator {
     }
 
     private static let unbundledExecutableCheckLock = NSLock()
-    private nonisolated(unsafe) static var didCheckUnbundledExecutable = false
+    private static var didCheckUnbundledExecutable = false
 
     static func disableKeychainForUnbundledExecutableIfNeeded() {
         self.unbundledExecutableCheckLock.lock()

@@ -163,7 +163,7 @@ public struct AntigravityStatusSnapshot: Sendable {
             representedPools: Set([
                 primaryQuota.map { _ in AntigravityUsagePool.geminiAI },
                 secondaryQuota.map { _ in AntigravityUsagePool.claudeGPT },
-            ].compactMap(\.self)))
+            ].compactMap { $0 }))
 
         let identity = ProviderIdentitySnapshot(
             providerID: .antigravity,

@@ -12,7 +12,7 @@ extension UsageStore {
         guard case let .success(rawInitialResult) = initialOutcome.result else { return initialOutcome }
         let rawInitialSnapshot = rawInitialResult.usage.scoped(to: .codex)
         let publicationBaseline = [previousSnapshot, missingWindowBackfillSnapshot]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .max { $0.updatedAt < $1.updatedAt }
         let publicationInitialOutcome = if let missingWindowBackfillSnapshot {
             initialOutcome.replacingUsage(Self.codexBackfillingResetWindows(

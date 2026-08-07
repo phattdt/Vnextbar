@@ -80,12 +80,13 @@ struct ProviderEndpointOverrideValidator {
         guard let url else { return nil }
         guard let scheme = url.scheme?.lowercased(), scheme == "https" else { return nil }
         guard url.user == nil, url.password == nil else { return nil }
-        guard let decodedHost = url.host(percentEncoded: false)?.lowercased(),
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let decodedHost = components.host?.lowercased(),
               !decodedHost.isEmpty,
               !decodedHost.contains("%"),
               decodedHost.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
               decodedHost.rangeOfCharacter(from: .controlCharacters) == nil,
-              let encodedHost = url.host(percentEncoded: true)?.lowercased(),
+              let encodedHost = components.percentEncodedHost?.lowercased(),
               Self.hostHasNoEncodedDelimiters(encodedHost, decodedHost: decodedHost, url: url)
         else { return nil }
         return url
@@ -186,7 +187,7 @@ struct ProviderEndpointOverrideValidator {
         guard compressedParts.count <= 2 else { return false }
         let groupCounts = compressedParts.map(Self.ipv6GroupCount)
         guard groupCounts.allSatisfy({ $0 != nil }) else { return false }
-        let groupCount = groupCounts.compactMap(\.self).reduce(0, +)
+        let groupCount = groupCounts.compactMap { $0 }.reduce(0, +)
 
         return compressedParts.count == 2 ? groupCount < 8 : groupCount == 8
     }
@@ -213,12 +214,13 @@ struct ProviderEndpointOverrideValidator {
     }
 
     private func validatedDecodedHost(for url: URL, policy: HostPolicy) -> String? {
-        guard let decodedHost = url.host(percentEncoded: false)?.lowercased(),
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let decodedHost = components.host?.lowercased(),
               !decodedHost.isEmpty,
               !decodedHost.contains("%"),
               decodedHost.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
               decodedHost.rangeOfCharacter(from: .controlCharacters) == nil,
-              let encodedHost = url.host(percentEncoded: true)?.lowercased(),
+              let encodedHost = components.percentEncodedHost?.lowercased(),
               Self.hostHasNoEncodedDelimiters(encodedHost, decodedHost: decodedHost, url: url)
         else { return nil }
 

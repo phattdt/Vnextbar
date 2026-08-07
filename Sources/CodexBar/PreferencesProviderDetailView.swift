@@ -9,7 +9,7 @@ enum ProviderMetricInlinePresentation: Equatable {
 @MainActor
 struct ProviderDetailView<SupplementaryContent: View>: View {
     let provider: UsageProvider
-    @Bindable var store: UsageStore
+    @ObservedObject var store: UsageStore
     @Binding var isEnabled: Bool
     let subtitle: String
     let model: UsageMenuCardView.Model
@@ -211,7 +211,7 @@ struct ProviderDetailView<SupplementaryContent: View>: View {
 @MainActor
 private struct ProviderDetailHeaderRow: View {
     let provider: UsageProvider
-    @Bindable var store: UsageStore
+    @ObservedObject var store: UsageStore
     @Binding var isEnabled: Bool
     let subtitle: String
     let onRefresh: () -> Void
@@ -284,7 +284,7 @@ private struct ProviderDetailBrandIcon: View {
 @MainActor
 private struct ProviderDetailInfoRows: View {
     let provider: UsageProvider
-    @Bindable var store: UsageStore
+    @ObservedObject var store: UsageStore
     let isEnabled: Bool
     let model: UsageMenuCardView.Model
 

@@ -62,15 +62,15 @@ func spendDashboardModelHistoryPresentation(
 
 @MainActor
 struct SpendDashboardPane: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
-    @State private var controller: SpendDashboardController
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
+    @StateObject private var controller: SpendDashboardController
     @State private var isVisible = false
 
     init(settings: SettingsStore, store: UsageStore) {
         self.settings = settings
         self.store = store
-        self._controller = State(initialValue: SpendDashboardController(requestBuilder: { mode in
+        self._controller = StateObject(wrappedValue: SpendDashboardController(requestBuilder: { mode in
             await SpendDashboardSource.makeRequest(settings: settings, store: store, mode: mode)
         }, cachedLoader: { request in
             await SpendDashboardSource.loadCached(request)
@@ -97,13 +97,13 @@ struct SpendDashboardPane: View {
                 self.synchronizeCodexCostCatchUp()
             }
         }
-        .onChange(of: self.configuration) { _, configuration in
+        .onChange(of: self.configuration) { configuration in
             self.controller.update(configuration: configuration)
             if self.isVisible, !self.controller.isRefreshing {
                 self.synchronizeCodexCostCatchUp()
             }
         }
-        .onChange(of: self.controller.isRefreshing) { _, isRefreshing in
+        .onChange(of: self.controller.isRefreshing) { isRefreshing in
             if self.isVisible, !isRefreshing {
                 self.synchronizeCodexCostCatchUp()
             }
@@ -287,21 +287,19 @@ struct SpendDashboardPane: View {
     private var content: some View {
         if !self.settings.costUsageEnabled {
             SpendDashboardPanel {
-                ContentUnavailableView {
-                    Label(L("Cost tracking is off"), systemImage: "chart.bar.xaxis")
-                } description: {
-                    Text(L("Turn on Track costs to build local estimates."))
-                }
+                CompatibilityUnavailableView(
+                    L("Cost tracking is off"),
+                    systemImage: "chart.bar.xaxis",
+                    message: L("Turn on Track costs to build local estimates."))
                 .frame(maxWidth: .infinity, minHeight: 220)
             }
         } else if self.controller.model.groups.isEmpty {
             let emptyState = SpendDashboardEmptyState.make(isRefreshing: self.controller.isRefreshing)
             SpendDashboardPanel {
-                ContentUnavailableView {
-                    Label(emptyState.title, systemImage: "chart.bar.xaxis")
-                } description: {
-                    Text(emptyState.message)
-                }
+                CompatibilityUnavailableView(
+                    emptyState.title,
+                    systemImage: "chart.bar.xaxis",
+                    message: emptyState.message)
                 .frame(maxWidth: .infinity, minHeight: 220)
             }
         } else {
@@ -606,7 +604,7 @@ private struct SpendDailyChart: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(L("Daily estimated spend")).font(.headline)
                 if presentation.content == .unavailable {
-                    ContentUnavailableView(L("Spend unavailable"), systemImage: "chart.bar.xaxis")
+                    CompatibilityUnavailableView(L("Spend unavailable"), systemImage: "chart.bar.xaxis")
                         .frame(maxWidth: .infinity, minHeight: 170)
                 } else {
                     Chart(self.group.dailyPoints) { point in

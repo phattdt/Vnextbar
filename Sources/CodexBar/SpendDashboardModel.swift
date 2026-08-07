@@ -669,7 +669,7 @@ struct SpendDashboardModel: Equatable, Sendable {
 
     private static func completeCostSum(_ values: [Double?]) -> Double? {
         guard values.allSatisfy({ $0 != nil }) else { return nil }
-        return self.safeCostSum(values.compactMap(\.self))
+        return self.safeCostSum(values.compactMap { $0 })
     }
 
     private static func safeIntSum(_ values: [Int]) -> Int? {
@@ -685,7 +685,7 @@ struct SpendDashboardModel: Equatable, Sendable {
 
     private static func completeIntSum(_ values: [Int?]) -> Int? {
         guard values.allSatisfy({ $0 != nil }) else { return nil }
-        return self.safeIntSum(values.compactMap(\.self))
+        return self.safeIntSum(values.compactMap { $0 })
     }
 
     static func add(_ value: Int, to current: Int?, overflowed: inout Bool) -> Int? {

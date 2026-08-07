@@ -76,7 +76,7 @@ public struct SakanaUsageSnapshot: Sendable {
                             value: UsageFormatter.usdString($0),
                             secondaryValue: usage.periodLabel)
                     },
-                ].compactMap(\.self))]
+                ].compactMap { $0 })]
             } ?? [],
             updatedAt: self.updatedAt,
             identity: identity)

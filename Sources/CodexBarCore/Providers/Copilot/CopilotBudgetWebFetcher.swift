@@ -157,7 +157,7 @@ public struct CopilotBudgetWebFetcher: Sendable {
                 self.budgetType,
                 self.budgetEntityName,
                 self.name,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             return Set(values.compactMap(CopilotBudgetWebFetcher.normalizedBillingIdentifier))
         }
 

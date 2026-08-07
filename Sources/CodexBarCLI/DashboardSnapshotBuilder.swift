@@ -313,7 +313,7 @@ enum DashboardSnapshotBuilder {
         generatedAt: Date) -> Date?
     {
         let newest = [payload.status?.updatedAt, payload.usage?.updatedAt, payload.credits?.updatedAt, cost?.updatedAt]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .max()
         if let newest {
             return newest

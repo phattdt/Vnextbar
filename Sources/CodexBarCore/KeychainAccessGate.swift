@@ -10,10 +10,10 @@ public enum KeychainAccessGate {
     // All mutable gate state and mirror writes share this lock. Resolve the effective value with
     // `isDisabledLocked()` instead of recursively entering through the public getter.
     private static let stateLock = NSLock()
-    private nonisolated(unsafe) static var overrideValue: Bool?
-    private nonisolated(unsafe) static var processForceDisabledReason: String?
+    private static var overrideValue: Bool?
+    private static var processForceDisabledReason: String?
 
-    public nonisolated(unsafe) static var isDisabled: Bool {
+    public static var isDisabled: Bool {
         get {
             self.stateLock.withLock { self.isDisabledLocked() }
         }
@@ -91,7 +91,7 @@ public enum KeychainAccessGate {
     }
 
     #if DEBUG
-    private nonisolated(unsafe) static var forcesDisabledUnderTests: Bool {
+    private static var forcesDisabledUnderTests: Bool {
         KeychainTestSafety.shouldBlockRealKeychainAccess()
     }
     #endif
@@ -107,7 +107,6 @@ public enum KeychainAccessGate {
 
     static func withTaskOverrideForTesting<T>(
         _ disabled: Bool?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskOverrideValue.withValue(disabled) {

@@ -331,7 +331,7 @@ struct CursorUsageEventsFetcher: Sendable {
                 break
             }
         }
-        let rawEvents = pages.flatMap(\.self)
+        let rawEvents = pages.flatMap { $0 }
         // A full final page at the safety cap is ambiguous even when its raw count reaches the
         // reported total: Cursor can repeat rows at page boundaries. Require an empty/short page
         // to prove completion before publishing a window total.

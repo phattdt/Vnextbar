@@ -7,6 +7,7 @@ enum SettingsPane: Hashable {
     case general
     case iCloudSync
     case usageSpend
+    case pets
     case notifications
     case menuBar
     case menu
@@ -32,6 +33,7 @@ enum SettingsPane: Hashable {
         case .general: L("tab_general")
         case .iCloudSync: L("iCloud Sync")
         case .usageSpend: L("tab_usage_spend")
+        case .pets: L("pet_tab_title")
         case .notifications: L("tab_notifications")
         case .menuBar: L("tab_menu_bar")
         case .menu: L("tab_menu")
@@ -50,11 +52,11 @@ enum SettingsPane: Hashable {
 
 @MainActor
 struct PreferencesView: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
-    @Bindable var cloudSyncState: CloudSyncState
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
+    @ObservedObject var cloudSyncState: CloudSyncState
     let updater: UpdaterProviding
-    @Bindable var selection: PreferencesSelection
+    @ObservedObject var selection: PreferencesSelection
     let managedCodexAccountCoordinator: ManagedCodexAccountCoordinator
     let codexAccountPromotionCoordinator: CodexAccountPromotionCoordinator
     let runProviderLoginFlow: @MainActor (UsageProvider) async -> Void
@@ -132,10 +134,10 @@ struct PreferencesView: View {
         .onAppear {
             self.ensureValidSelection()
         }
-        .onChange(of: self.settings.debugMenuEnabled) { _, _ in
+        .onChange(of: self.settings.debugMenuEnabled) { _ in
             self.ensureValidSelection()
         }
-        .onChange(of: self.settings.shouldRequestAdaptiveActivityScanConsent) { _, shouldRequest in
+        .onChange(of: self.settings.shouldRequestAdaptiveActivityScanConsent) { shouldRequest in
             guard shouldRequest else { return }
             AdaptiveActivityConsentPresenter.presentIfNeeded(settings: self.settings)
         }
@@ -165,6 +167,8 @@ struct PreferencesView: View {
             ICloudSyncPane(settings: self.settings, state: self.cloudSyncState)
         case .usageSpend:
             SpendDashboardPane(settings: self.settings, store: self.store)
+        case .pets:
+            LegendaryPetsPane(store: .shared)
         case .notifications:
             NotificationsPane(settings: self.settings)
         case .menuBar:

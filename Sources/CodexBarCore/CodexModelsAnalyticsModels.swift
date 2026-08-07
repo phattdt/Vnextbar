@@ -830,12 +830,12 @@ public struct CodexModelsAnalyticsBuilder: Sendable {
     }
 
     private func sumIfComplete(_ values: [Int64?]) -> Int64? {
-        let available = values.compactMap(\.self)
+        let available = values.compactMap { $0 }
         return available.count == values.count ? available.reduce(0, +) : nil
     }
 
     private func sumIfComplete(_ values: [Decimal?]) -> Decimal? {
-        let available = values.compactMap(\.self)
+        let available = values.compactMap { $0 }
         return available.count == values.count ? available.reduce(0, +) : nil
     }
 

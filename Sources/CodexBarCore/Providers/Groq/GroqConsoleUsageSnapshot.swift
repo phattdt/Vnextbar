@@ -160,7 +160,7 @@ public struct GroqConsoleUsageSnapshot: Codable, Equatable, Sendable {
     }
 
     private static func countString(_ value: Int) -> String {
-        value.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
+        FoundationFormattingCompatibility.groupedInteger(value)
     }
 
     public func toCostUsageTokenSnapshot() -> CostUsageTokenSnapshot {

@@ -1,6 +1,6 @@
 import AppKit
 import CodexBarCore
-import Observation
+import Combine
 import QuartzCore
 
 // MARK: - Status item controller (AppKit-hosted icons, SwiftUI popovers)
@@ -44,10 +44,10 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     private static let defaultMenuRefreshEnabled = !SettingsStore.isRunningTests
     private(set) static var menuRefreshEnabled = !SettingsStore.isRunningTests
     static let quotaWarningFlashDuration: TimeInterval = 60
-    private nonisolated static let statusItemAccessibilityTitle = "CodexBar"
-    private nonisolated static let debugStatusItemAccessibilityTitle = "CodexBar Debug"
-    private nonisolated static let statusItemAccessibilityIdentifierPrefix = "CodexBar.StatusItem"
-    private nonisolated static let mergedLegacyDefaultItemIndex = 0
+    private static let statusItemAccessibilityTitle = "CodexBar"
+    private static let debugStatusItemAccessibilityTitle = "CodexBar Debug"
+    private static let statusItemAccessibilityIdentifierPrefix = "CodexBar.StatusItem"
+    private static let mergedLegacyDefaultItemIndex = 0
 
     enum StatusItemIdentity {
         case merged
@@ -163,6 +163,14 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     /// Manual refreshes tracked per scope so refreshing one provider neither greys out nor blocks
     /// a manual refresh of another. `.global` covers the all-providers refresh (⌘R / merged overview).
     var manualRefreshTasks: [ManualRefreshScope: Task<Void, Never>] = [:]
+    var storeMenuObservationCancellable: AnyCancellable?
+    var storeIconObservationCancellable: AnyCancellable?
+    var iconPerfObservationCancellable: AnyCancellable?
+    var debugAnimationObservationCancellable: AnyCancellable?
+    var settingsObservationCancellable: AnyCancellable?
+    var updaterObservationCancellable: AnyCancellable?
+    var managedAccountObservationCancellable: AnyCancellable?
+    var cloudSyncObservationCancellable: AnyCancellable?
 
     var closedMenuRebuildTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     var closedMenuRebuildRequests = MenuRebuildRequestRegistry<ObjectIdentifier>()
@@ -519,9 +527,7 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     }
 
     private func observeStoreChanges() {
-        withObservationTracking {
-            _ = self.store.menuObservationToken
-        } onChange: { [weak self] in
+        self.storeMenuObservationCancellable = self.store.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.handleObservedStoreMenuChange()
@@ -530,7 +536,6 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     }
 
     func handleObservedStoreMenuChange() {
-        self.observeStoreChanges()
         self.updatePersistentRefreshItemsEnabled()
         let rootOpenHandledReadiness = self.consumeRootOpenHandledMenuObservationIfNeeded()
         // `refreshOpenMenus` is only consulted when a menu is currently open.
@@ -548,12 +553,9 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     }
 
     private func observeStoreIconChanges() {
-        withObservationTracking {
-            _ = self.store.iconObservationToken
-        } onChange: { [weak self] in
+        self.storeIconObservationCancellable = self.store.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeStoreIconChanges()
                 let signature = self.storeIconObservationSignature()
                 guard signature != self.lastObservedStoreIconWorkSignature else { return }
                 // Reuse the signature we just computed for the change check; `updateIcons` would
@@ -564,25 +566,21 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     }
 
     private func observeDebugForceAnimation() {
-        withObservationTracking {
-            _ = self.store.debugForceAnimation
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.observeDebugForceAnimation()
-                self.updateVisibility()
-                self.updateBlinkingState()
+        self.debugAnimationObservationCancellable = self.store.$debugForceAnimation
+            .dropFirst()
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.updateVisibility()
+                    self.updateBlinkingState()
+                }
             }
-        }
     }
 
     private func observeSettingsChanges() {
-        withObservationTracking {
-            _ = self.settings.menuObservationToken
-        } onChange: { [weak self] in
+        self.settingsObservationCancellable = self.settings.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeSettingsChanges()
                 self.handleSettingsChange(reason: "observation")
             }
         }
@@ -621,32 +619,26 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     }
 
     private func observeUpdaterChanges() {
-        withObservationTracking {
-            _ = self.updater.updateStatus.isUpdateReady
-        } onChange: { [weak self] in
+        self.updaterObservationCancellable = self.updater.updateStatus.$isUpdateReady
+            .dropFirst()
+            .sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeUpdaterChanges()
                 self.invalidateMenus()
             }
-        }
+            }
     }
 
     private func observeManagedCodexCoordinatorChanges() {
-        withObservationTracking {
-            _ = self.managedCodexAccountCoordinator.isAuthenticatingManagedAccount
-            _ = self.managedCodexAccountCoordinator.authenticatingManagedAccountID
-            _ = self.managedCodexAccountCoordinator.isRemovingManagedAccount
-            _ = self.managedCodexAccountCoordinator.removingManagedAccountID
-            _ = self.codexAccountPromotionCoordinator.isAuthenticatingLiveAccount
-            _ = self.codexAccountPromotionCoordinator.isPromotingSystemAccount
-        } onChange: { [weak self] in
+        self.managedAccountObservationCancellable = Publishers.Merge(
+            self.managedCodexAccountCoordinator.objectWillChange,
+            self.codexAccountPromotionCoordinator.objectWillChange)
+            .sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeManagedCodexCoordinatorChanges()
                 self.refreshMenusForLoginStateChange()
             }
-        }
+            }
     }
 
     private func shouldRefreshOpenMenusForProviderSwitcher() -> Bool {

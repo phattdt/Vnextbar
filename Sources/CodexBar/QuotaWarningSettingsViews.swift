@@ -16,7 +16,7 @@ struct QuotaWarningSettingsVisibility: Equatable {
 
 @MainActor
 struct GlobalQuotaWarningSettingsView: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
     let showsThresholdControls: Bool
 
     init(settings: SettingsStore, showsThresholdControls: Bool = true) {
@@ -60,7 +60,7 @@ struct ProviderQuotaWarningSettingsView: View {
     private static let thresholdFieldWidth: CGFloat = 40
 
     let provider: UsageProvider
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Section {
@@ -248,7 +248,7 @@ extension QuotaWarningWindow {
 
 @MainActor
 private struct QuotaWarningWindowThresholdRows: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -313,12 +313,12 @@ private struct QuotaWarningThresholdField: View {
             }
         }
         .onAppear { self.updateText(from: self.thresholds()) }
-        .onChange(of: self.focusedField) { previous, current in
-            if previous != nil, current == nil {
+        .onChange(of: self.focusedField) { current in
+            if current == nil {
                 self.commit()
             }
         }
-        .onChange(of: self.thresholds()) { _, value in
+        .onChange(of: self.thresholds()) { value in
             if self.focusedField == nil {
                 self.updateText(from: value)
             }

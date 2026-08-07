@@ -2,7 +2,7 @@ import SwiftUI
 
 @MainActor
 struct NotificationsPane: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Form {

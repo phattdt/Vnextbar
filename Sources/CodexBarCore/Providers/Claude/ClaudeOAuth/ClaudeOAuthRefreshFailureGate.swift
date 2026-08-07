@@ -105,7 +105,6 @@ public enum ClaudeOAuthRefreshFailureGate {
 
     static func withFingerprintProviderOverrideForTesting<T>(
         _ override: (() -> AuthFingerprint?)?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskFingerprintProviderOverrideStore.withValue(
@@ -556,7 +555,6 @@ public enum ClaudeOAuthRefreshFailureGate {
 
     static func withFingerprintProviderOverrideForTesting<T>(
         _ override: (() -> Any?)?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await operation()

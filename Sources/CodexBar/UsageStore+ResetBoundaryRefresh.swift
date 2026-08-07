@@ -141,7 +141,7 @@ extension UsageStore {
 
 extension UsageSnapshot {
     fileprivate func allRateWindows() -> [RateWindow] {
-        [self.primary, self.secondary, self.tertiary].compactMap(\.self) +
+        [self.primary, self.secondary, self.tertiary].compactMap { $0 } +
             (self.extraRateWindows?.map(\.window) ?? [])
     }
 }

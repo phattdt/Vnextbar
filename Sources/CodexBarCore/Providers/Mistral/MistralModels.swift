@@ -277,10 +277,10 @@ public struct MistralUsageSnapshot: Codable, Sendable {
             .max { $0.date < $1.date }?
             .index
         let totalCost = windowCostIsComplete
-            ? Self.safeCostSum(displayedCosts.compactMap(\.self))
+            ? Self.safeCostSum(displayedCosts.compactMap { $0 })
             : nil
         let totalTokens = windowTokensAreComplete
-            ? Self.safeIntSum(rowTokens.compactMap(\.self))
+            ? Self.safeIntSum(rowTokens.compactMap { $0 })
             : nil
         return CostUsageTokenSnapshot(
             sessionTokens: latestIndex.flatMap { rowTokens[$0] },
@@ -483,7 +483,7 @@ public struct MistralUsageSnapshot: Codable, Sendable {
     private static var apiCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US_POSIX")
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         return calendar
     }
 

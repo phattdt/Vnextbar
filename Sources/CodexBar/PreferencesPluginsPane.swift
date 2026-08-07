@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct PluginsPane: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
     @State private var results: [UserProviderPluginLoadResult] = []
     @State private var pendingApproval: PendingPluginApproval?
     @State private var pendingDelete: PluginDeleteRequest?
@@ -47,11 +47,10 @@ struct PluginsPane: View {
 
             if self.results.isEmpty {
                 Section {
-                    ContentUnavailableView {
-                        Label(L("No Plugins Installed"), systemImage: "puzzlepiece.extension")
-                    } description: {
-                        Text(L("Drop a .js or .ts file into the plugins directory, or choose Install…"))
-                    }
+                    CompatibilityUnavailableView(
+                        L("No Plugins Installed"),
+                        systemImage: "puzzlepiece.extension",
+                        message: L("Drop a .js or .ts file into the plugins directory, or choose Install…"))
                     .frame(maxWidth: .infinity, minHeight: 180)
                 }
             }

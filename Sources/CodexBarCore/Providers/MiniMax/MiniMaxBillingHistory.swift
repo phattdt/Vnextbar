@@ -282,7 +282,7 @@ enum MiniMaxBillingHistoryParser {
                 return $0.tokens > $1.tokens
             }
             .prefix(3)
-            .map(\.self)
+            .map { $0 }
     }
 
     static func containsRecordBefore30DayWindow(

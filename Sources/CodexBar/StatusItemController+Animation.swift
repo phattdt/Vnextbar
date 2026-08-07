@@ -1106,7 +1106,7 @@ extension StatusItemController {
         let creditsLeft = snapshot.detailRow(label: "Credits left")?.value
         let creditsUsed = snapshot.detailRow(label: "Credits used")?.value
         let creditsTotal = snapshot.detailRow(label: "Credits total")?.value
-        let usedTotal = [creditsUsed, creditsTotal].compactMap(\.self).joined(separator: " / ")
+        let usedTotal = [creditsUsed, creditsTotal].compactMap { $0 }.joined(separator: " / ")
 
         switch mode {
         case .automatic, .creditsLeft:
@@ -1279,7 +1279,7 @@ extension StatusItemController {
             case .percent:
                 // Percent renders both lanes independently, so schedule every exhausted reset.
                 return [lanes.session, lanes.weekly]
-                    .compactMap(\.self)
+                    .compactMap { $0 }
                     .filter { $0.remainingPercent <= 0 }
                     .compactMap(\.resetsAt)
             case .pace, .both:
@@ -1372,7 +1372,7 @@ extension StatusItemController {
     /// projection so a fallback weekly window parked in `primary` is not mislabeled as a session lane.
     private static func rateWindow(in snapshot: UsageSnapshot?, matchingCadenceMinutes minutes: Int) -> RateWindow? {
         [snapshot?.primary, snapshot?.secondary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.windowMinutes == minutes }
     }
 

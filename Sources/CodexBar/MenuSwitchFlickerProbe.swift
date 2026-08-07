@@ -19,7 +19,7 @@ import UniformTypeIdentifiers
 ///   reads the WindowServer's current composite without touching AppKit.
 @MainActor
 enum MenuSwitchFlickerProbe {
-    private nonisolated static let processStart = DispatchTime.now()
+    private static let processStart = DispatchTime.now()
 
     /// Appends timestamped diagnostic lines from production code paths while the
     /// probe env var is set; inert otherwise.

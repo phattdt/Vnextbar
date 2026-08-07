@@ -33,7 +33,7 @@ extension UsageStore {
     {
         if let slotWindow, slotWindow.windowMinutes == CodexConsumerProjection.monthlyWindowMinutes {
             let cachedMonthly = [cached.primary, cached.secondary, cached.tertiary]
-                .compactMap(\.self)
+                .compactMap { $0 }
                 .first { $0.windowMinutes == CodexConsumerProjection.monthlyWindowMinutes }
             return self.codexBackfillingResetWindow(slotWindow, from: cachedMonthly)
         }
@@ -84,7 +84,7 @@ extension UsageStore {
 
     private nonisolated static func monthlyRateWindow(in snapshot: UsageSnapshot) -> RateWindow? {
         [snapshot.primary, snapshot.secondary, snapshot.tertiary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.windowMinutes == CodexConsumerProjection.monthlyWindowMinutes }
     }
 

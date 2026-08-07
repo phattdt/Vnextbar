@@ -330,7 +330,6 @@ extension SettingsStore {
         return previousProjection == projection ? .unchanged : .updated
     }
 
-    @concurrent
     private nonisolated static func loadCodexAccountSnapshot(
         _ loader: @escaping @Sendable () -> CodexAccountReconciliationSnapshot)
         async -> CodexAccountReconciliationSnapshot

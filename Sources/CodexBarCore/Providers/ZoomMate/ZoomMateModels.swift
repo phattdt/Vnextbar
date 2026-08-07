@@ -149,7 +149,7 @@ public struct ZoomMateUsageSnapshot: Sendable {
     }
 
     private static func creditsString(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)))
+        FoundationFormattingCompatibility.decimal(value, maximumFractionDigits: 2)
     }
 
     private static func paceString(_ pace: UsagePace) -> String {

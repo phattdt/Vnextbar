@@ -213,16 +213,14 @@ public struct WidgetSnapshot: Codable, Sendable {
 }
 
 public enum WidgetSnapshotStore {
-    @usableFromInline
-    static let defaultLoadTimeout: TimeInterval = 2.0
+    public static let defaultLoadTimeout: TimeInterval = 2.0
 
-    @usableFromInline
-    static let defaultSaveTimeout: TimeInterval = 10.0
+    public static let defaultSaveTimeout: TimeInterval = 10.0
 
     private static let filename = AppGroupSupport.widgetSnapshotFilename
     private static let boundedIOExecutionLock = NSLock()
     private static let boundedIOStateLock = NSLock()
-    private nonisolated(unsafe) static var boundedIOCircuitBreakerTripped = false
+    private static var boundedIOCircuitBreakerTripped = false
     private static let log = CodexBarLog.logger("widget-snapshot")
 
     /// Access is synchronized by `lock`, so detached worker threads can safely publish a result.

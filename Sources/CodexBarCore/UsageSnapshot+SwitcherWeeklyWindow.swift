@@ -42,9 +42,9 @@ extension UsageSnapshot {
         // carve-out does not empty the bar while Weekly still has quota left.
         let standardWindows: [RateWindow] = switch provider {
         case .claude:
-            [self.primary, self.secondary].compactMap(\.self)
+            [self.primary, self.secondary].compactMap { $0 }
         default:
-            [self.primary, self.secondary, self.tertiary].compactMap(\.self)
+            [self.primary, self.secondary, self.tertiary].compactMap { $0 }
         }
         let namedWindows = (self.extraRateWindows ?? [])
             .filter(\.usageKnown)

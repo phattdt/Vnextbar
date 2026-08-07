@@ -73,8 +73,8 @@ func codexBarLocalizationSignature() -> String {
 /// closure calls back into the resource-bundle accessor.
 private enum LocalizationBundleCache {
     private static let lock = NSLock()
-    private nonisolated(unsafe) static var resourceBundle: Bundle?
-    private nonisolated(unsafe) static var localizedBundlesByLanguage: [String: Bundle] = [:]
+    private static var resourceBundle: Bundle?
+    private static var localizedBundlesByLanguage: [String: Bundle] = [:]
 
     static func defaultResourceBundle(_ compute: () -> Bundle) -> Bundle {
         self.lock.lock()

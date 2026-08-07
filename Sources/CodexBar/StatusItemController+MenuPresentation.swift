@@ -1,6 +1,6 @@
 import AppKit
 import CodexBarCore
-import Observation
+import Combine
 import SwiftUI
 
 extension StatusItemController {
@@ -78,9 +78,8 @@ protocol MenuCardMeasuring: AnyObject {
 }
 
 @MainActor
-@Observable
-final class MenuCardHighlightState {
-    var isHighlighted = false
+final class MenuCardHighlightState: ObservableObject {
+    @Published var isHighlighted = false
 }
 
 final class MenuHostingView<Content: View>: NSHostingView<Content> {
@@ -809,8 +808,9 @@ extension MenuRowContainerView {
 }
 #endif
 
+@MainActor
 struct MenuCardSectionContainerView<Content: View>: View {
-    @Bindable var highlightState: MenuCardHighlightState
+    @ObservedObject var highlightState: MenuCardHighlightState
     let showsSubmenuIndicator: Bool
     let submenuIndicatorAlignment: Alignment
     let submenuIndicatorTopPadding: CGFloat
@@ -837,9 +837,15 @@ struct MenuCardSectionContainerView<Content: View>: View {
     }
 
     var body: some View {
-        self.content()
+        Group {
+            if let refreshMonitor {
+                MenuCardRefreshObservedContent(monitor: refreshMonitor, content: self.content)
+            } else {
+                self.content()
+                    .environment(\.menuCardRefreshMonitor, nil)
+            }
+        }
             .environment(\.menuItemHighlighted, self.highlightState.isHighlighted)
-            .environment(\.menuCardRefreshMonitor, self.refreshMonitor)
             .coordinateSpace(name: MenuCardInteractiveRegionPreferenceKey.coordinateSpaceName)
             .onPreferenceChange(MenuCardInteractiveRegionPreferenceKey.self) { regions in
                 self.interactiveRegionStore?.regions = regions
@@ -866,9 +872,19 @@ struct MenuCardSectionContainerView<Content: View>: View {
 }
 
 @MainActor
-@Observable
-final class MenuCardInteractiveRegionStore {
-    var regions: [CGRect] = []
+private struct MenuCardRefreshObservedContent<Content: View>: View {
+    @ObservedObject var monitor: MenuCardRefreshMonitor
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        self.content()
+            .environment(\.menuCardRefreshMonitor, self.monitor)
+    }
+}
+
+@MainActor
+final class MenuCardInteractiveRegionStore: ObservableObject {
+    @Published var regions: [CGRect] = []
 
     func contains(_ point: CGPoint, hostingBounds: CGRect, fittedSize: CGSize) -> Bool {
         // NSHostingView centers intrinsic-height SwiftUI content in the menu item's padded frame.

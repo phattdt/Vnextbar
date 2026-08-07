@@ -113,7 +113,7 @@ struct MistralWebFetchStrategy: ProviderFetchStrategy {
             let excludedSourceLabels = if session.wasCached {
                 Set<String>()
             } else {
-                Set([session.sourceLabel].compactMap(\.self))
+                Set([session.sourceLabel].compactMap { $0 })
             }
             let sessions: [MistralCookieImporter.SessionInfo]
             do {

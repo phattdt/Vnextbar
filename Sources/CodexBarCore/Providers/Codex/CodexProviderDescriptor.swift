@@ -185,7 +185,7 @@ public enum CodexProviderDescriptor {
         let slotted = [
             self.classified(snapshot.primary, fallback: .session),
             self.classified(snapshot.secondary, fallback: .weekly),
-        ].compactMap(\.self)
+        ].compactMap { $0 }
         let windowsByLane = self.windowsByLane(snapshot: snapshot)
         let weekly = windowsByLane[.weekly]
         var seen: Set<UsageLane> = []
@@ -209,7 +209,7 @@ public enum CodexProviderDescriptor {
         let slotted = [
             self.classified(snapshot.primary, fallback: .session),
             self.classified(snapshot.secondary, fallback: .weekly),
-        ].compactMap(\.self)
+        ].compactMap { $0 }
         var result: [UsageLane: RateWindow] = [:]
         for (lane, window) in slotted {
             result[lane] = window

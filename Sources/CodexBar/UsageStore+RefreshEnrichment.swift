@@ -243,7 +243,7 @@ extension UsageStore {
             self.pendingForcedRefreshEnrichmentTask,
             self.openAIDashboardBackgroundRefreshTask,
             self.openAIDashboardRefreshTask,
-        ].compactMap(\.self)
+        ].compactMap { $0 }
 
         self.forcedRefreshEnrichmentTask = nil
         self.forcedRefreshEnrichmentToken = nil

@@ -8,9 +8,9 @@ extension OpenAIDashboardBrowserCookieImporter {
     }
 
     @MainActor private static var pendingCookieStoreMutations: [ObjectIdentifier: PendingCookieStoreMutation] = [:]
-    private nonisolated static let cookieCacheQueue = DispatchQueue(
+    private static let cookieCacheQueue = DispatchQueue(
         label: "com.steipete.codexbar.openai-cookie-cache")
-    private nonisolated static let deadlineQueue = DispatchQueue(
+    private static let deadlineQueue = DispatchQueue(
         label: "com.steipete.codexbar.openai-cookie-deadline",
         qos: .userInitiated)
 

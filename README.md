@@ -3,7 +3,7 @@
 > Every AI coding limit, in your menu bar.
 
 [![Latest release](https://img.shields.io/github/v/release/steipete/CodexBar?style=flat-square&color=0a0a0c)](https://github.com/steipete/CodexBar/releases/latest)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-0a0a0c?style=flat-square)](https://github.com/steipete/CodexBar/releases/latest)
+[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-0a0a0c?style=flat-square)](https://github.com/steipete/CodexBar/releases/latest)
 [![Homebrew](https://img.shields.io/badge/brew-steipete%2Ftap%2Fcodexbar-orange?style=flat-square)](https://github.com/steipete/homebrew-tap)
 [![AUR](https://img.shields.io/aur/version/codexbar-cli?style=flat-square&color=1793d1)](https://aur.archlinux.org/packages/codexbar-cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6e5aff?style=flat-square)](LICENSE)
@@ -11,7 +11,7 @@
 
 <a href="https://codexbar.app"><img src="docs/social.png" alt="CodexBar — every AI coding limit in your menu bar. 67 providers." width="100%" /></a>
 
-Tiny macOS 14+ menu bar app that keeps **AI coding-provider limits visible** and shows when each window resets. Codex, OpenAI, Claude, Cursor, Gemini, Copilot, Grok, GroqCloud, ElevenLabs, Deepgram, z.ai, MiniMax, Kiro, Zed, Vertex AI, Augment, OpenRouter, LiteLLM, LLM Proxy, Codebuff, Command Code, ClinePass, AWS Bedrock, and many newer coding providers. One status item per provider, or Merge Icons mode with a provider switcher. No Dock icon, minimal UI, dynamic bar icons.
+DevSpirit is a macOS 13+ pet-first fork of CodexBar that keeps **AI coding-provider limits visible** and shows when each window resets. Codex, OpenAI, Claude, Cursor, Gemini, Copilot, Grok, GroqCloud, ElevenLabs, Deepgram, z.ai, MiniMax, Kiro, Zed, Vertex AI, Augment, OpenRouter, LiteLLM, LLM Proxy, Codebuff, Command Code, ClinePass, AWS Bedrock, and many newer coding providers remain available. One status item per provider, or Merge Icons mode with a provider switcher.
 
 <img src="docs/codexbar.png" alt="CodexBar menu popover with provider tiles, usage bars, and reset countdowns" width="520" />
 
@@ -25,7 +25,8 @@ Tiny macOS 14+ menu bar app that keeps **AI coding-provider limits visible** and
 ## Install
 
 ### Requirements
-- macOS 14+ (Sonoma)
+- macOS 13+ (Ventura)
+- Xcode 15.2 / Swift 5.9 for local builds
 
 ### GitHub Releases
 Download: <https://github.com/steipete/CodexBar/releases>
@@ -213,7 +214,7 @@ Wondering if CodexBar scans your disk? It doesn’t crawl your filesystem; it re
 - Optional: set OpenAI cookies (Automatic or Manual) for Codex dashboard extras.
 
 ## Build from source
-Requires macOS 14+ and Swift 6.2+.
+Requires macOS 13+ and Swift 5.9. On Ventura, use Xcode 15.2 and run `./Scripts/devspirit_run.sh`.
 
 ```bash
 ./Scripts/package_app.sh        # builds CodexBar.app in-place with ad-hoc signing

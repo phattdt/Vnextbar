@@ -11,6 +11,7 @@ struct PreferencesSelectionTests {
             .general,
             .iCloudSync,
             .usageSpend,
+            .pets,
             .notifications,
             .menuBar,
             .menu,

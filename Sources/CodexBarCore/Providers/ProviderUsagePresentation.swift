@@ -570,11 +570,11 @@ public struct ProviderUsagePresentation: Sendable {
     }
 
     public static func mostConstrained(_ windows: RateWindow?...) -> RateWindow? {
-        windows.compactMap(\.self).max(by: { $0.usedPercent < $1.usedPercent })
+        windows.compactMap { $0 }.max(by: { $0.usedPercent < $1.usedPercent })
     }
 
     public static func exhausted(_ windows: RateWindow?...) -> RateWindow? {
-        windows.compactMap(\.self).first(where: { $0.remainingPercent <= 0 })
+        windows.compactMap { $0 }.first(where: { $0.remainingPercent <= 0 })
     }
 
     public static func standardSemanticWindows(snapshot: UsageSnapshot) -> ProviderSemanticWindows {
@@ -595,7 +595,7 @@ public struct ProviderUsagePresentation: Sendable {
     public static func standardPlanUtilizationSeries(
         snapshot: UsageSnapshot) -> Set<ProviderPlanUtilizationSeries>?
     {
-        let windows = [snapshot.primary, snapshot.secondary, snapshot.tertiary].compactMap(\.self)
+        let windows = [snapshot.primary, snapshot.secondary, snapshot.tertiary].compactMap { $0 }
             + (snapshot.extraRateWindows?.filter(\.usageKnown).map(\.window) ?? [])
         guard windows.contains(where: { $0.windowMinutes == 7 * 24 * 60 }) else { return nil }
         return [.weekly]

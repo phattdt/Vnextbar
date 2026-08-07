@@ -25,9 +25,9 @@ struct SessionEquivalentWindowComponent {
 }
 
 extension UsageStore {
-    nonisolated static let legacySessionEquivalentHistoryIdentityDefaultsKey =
+    static let legacySessionEquivalentHistoryIdentityDefaultsKey =
         "SessionEquivalentHistoryWindowPairsV2"
-    private nonisolated static let unresolvedSessionEquivalentComponentIdentity = "__unresolved__"
+    private static let unresolvedSessionEquivalentComponentIdentity = "__unresolved__"
 
     func planUtilizationWeeklyWindow(provider: UsageProvider, snapshot: UsageSnapshot) -> RateWindow? {
         // Provider-specific by design: Antigravity session equivalents aggregate named model-family quota windows.
@@ -44,7 +44,7 @@ extension UsageStore {
             }
 
             let legacyWeeklyWindows = [snapshot.primary, snapshot.secondary, snapshot.tertiary]
-                .compactMap(\.self)
+                .compactMap { $0 }
                 .filter { $0.windowMinutes == Self.weeklyWindowMinutes }
                 + (snapshot.extraRateWindows?
                     .filter { $0.usageKnown && $0.window.windowMinutes == Self.weeklyWindowMinutes }
@@ -53,7 +53,7 @@ extension UsageStore {
         }
 
         let standardWeeklyWindow = [snapshot.primary, snapshot.secondary, snapshot.tertiary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.windowMinutes == Self.weeklyWindowMinutes }
         let extraWeeklyWindow = snapshot.extraRateWindows?
             .lazy
@@ -336,7 +336,7 @@ extension UsageStore {
 
     func planUtilizationSessionWindow(provider: UsageProvider, snapshot: UsageSnapshot) -> RateWindow? {
         let standardSessionWindow = [snapshot.primary, snapshot.secondary, snapshot.tertiary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.windowMinutes == Self.sessionWindowMinutes }
         let extraSessionWindow = snapshot.extraRateWindows?
             .lazy
@@ -389,7 +389,7 @@ extension UsageStore {
             snapshot.primary.map { ($0, "standard:primary") },
             snapshot.secondary.map { ($0, "standard:secondary") },
             snapshot.tertiary.map { ($0, "standard:tertiary") },
-        ].compactMap(\.self).filter { $0.window.windowMinutes == windowMinutes }
+        ].compactMap { $0 }.filter { $0.window.windowMinutes == windowMinutes }
         if standardCandidates.count == 1, let candidate = standardCandidates.first {
             return .resolved(window: candidate.window, namedID: nil, identity: candidate.identity)
         }

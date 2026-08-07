@@ -812,7 +812,7 @@ struct OpenCodeGoUsageFetcherErrorTests {
             #"weeklyUsage:{status:"ok",resetInSec:\#(weekly.resetInSec),usagePercent:\#(weekly.percent)}"#,
             monthlyField,
         ]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .joined(separator: ",")
 
         return """

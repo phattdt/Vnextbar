@@ -85,7 +85,7 @@ public struct PoeUsageSnapshot: Sendable {
         let secondary = [
             "\(summary.requests) requests",
             summary.costUSD.map(UsageFormatter.usdString),
-        ].compactMap(\.self).joined(separator: " · ")
+        ].compactMap { $0 }.joined(separator: " · ")
         return .makeRow(
             label: label,
             value: "\(Self.compactNumber(summary.points)) points",

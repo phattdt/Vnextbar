@@ -3,6 +3,7 @@ import CodexBarCore
 import SwiftUI
 
 /// SwiftUI card used inside the NSMenu to mirror Apple's rich menu panels.
+@MainActor
 struct UsageMenuCardView: View {
     struct Model {
         enum PercentStyle: String {
@@ -302,9 +303,11 @@ struct UsageMenuCardView: View {
     }
 }
 
+@MainActor
 private struct UsageMenuCardHeaderView: View {
     let model: UsageMenuCardView.Model
     var planAction: (() -> Void)?
+    @StateObject private var petStore = LegendaryPetStore.shared
     @Environment(\.menuItemHighlighted) private var isHighlighted
     @Environment(\.menuCardRefreshMonitor) private var refreshMonitor
 
@@ -314,6 +317,7 @@ private struct UsageMenuCardHeaderView: View {
                 Text(self.model.providerName).font(.headline)
                     .fontWeight(.semibold)
                     .lineLimit(1).truncationMode(.tail).layoutPriority(1)
+                LegendaryPetMenuBadge(store: self.petStore)
                 Spacer()
                 Text(self.model.email).font(.subheadline)
                     .foregroundStyle(MenuHighlightStyle.secondary(self.isHighlighted))

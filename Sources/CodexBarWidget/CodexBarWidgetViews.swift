@@ -2,10 +2,6 @@ import CodexBarCore
 import SwiftUI
 import WidgetKit
 
-extension EnvironmentValues {
-    @Entry fileprivate var widgetUsageShowsUsed: Bool = false
-}
-
 struct CodexBarUsageWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: CodexBarWidgetEntry
@@ -20,7 +16,7 @@ struct CodexBarUsageWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .codexBarWidgetContainerBackground()
         .environment(\.widgetUsageShowsUsed, self.entry.snapshot.usageBarsShowUsed)
     }
 
@@ -63,7 +59,7 @@ struct CodexBarHistoryWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .codexBarWidgetContainerBackground()
     }
 
     private var emptyState: some View {
@@ -92,7 +88,7 @@ struct CodexBarCompactWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .codexBarWidgetContainerBackground()
     }
 
     private var emptyState: some View {
@@ -129,7 +125,7 @@ struct CodexBarSwitcherWidgetView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .codexBarWidgetContainerBackground()
         .environment(\.widgetUsageShowsUsed, self.entry.snapshot.usageBarsShowUsed)
     }
 

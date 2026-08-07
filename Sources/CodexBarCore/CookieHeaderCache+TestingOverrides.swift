@@ -13,7 +13,6 @@ extension CookieHeaderCache {
 
     static func withDisplayStalenessIntervalOverrideForTesting<T>(
         _ interval: TimeInterval?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskDisplayStalenessIntervalOverride.withValue(interval) {
@@ -32,7 +31,6 @@ extension CookieHeaderCache {
 
     static func withDisplayUnavailableRetryIntervalOverrideForTesting<T>(
         _ interval: TimeInterval?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskDisplayUnavailableRetryIntervalOverride.withValue(interval) {

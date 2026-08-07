@@ -647,7 +647,7 @@ enum CLIRenderer {
         for section in sections {
             for row in section.rows {
                 let value = [row.value, row.secondaryValue]
-                    .compactMap(\.self)
+                    .compactMap { $0 }
                     .joined(separator: " · ")
                 lines.append(self.labelValueLine(row.label, value: value, useColor: useColor))
             }

@@ -1,6 +1,5 @@
 import AppKit
 import CodexBarCore
-import Observation
 import QuartzCore
 import SwiftUI
 
@@ -762,6 +761,9 @@ extension StatusItemController {
         switcherSelection: ProviderSwitcherSelection,
         captureMenu: NSMenu? = nil)
     {
+        self.addPetHabitat(to: menu, width: context.menuWidth)
+        menu.addItem(.separator())
+
         if switcherSelection == .overview {
             let enabledProviders = self.store.enabledFirstPartyProvidersForDisplay()
             if self.addOverviewRows(
@@ -785,6 +787,20 @@ extension StatusItemController {
             self.addUsageHistoryClusterIfNeeded(to: menu, context: context)
         }
         self.addUserPluginMenuCards(to: menu, width: context.menuWidth)
+    }
+
+    private func addPetHabitat(to menu: NSMenu, width: CGFloat) {
+        let petStore = LegendaryPetStore.shared
+        let pet = petStore.selectedPet
+        let stage = petStore.evolutionStage(for: pet)
+        let item = self.makeMenuCardItem(
+            PetHabitatMenuCard(store: petStore, width: width),
+            id: "devSpiritPetHabitat",
+            width: width,
+            heightCacheScope: "devSpiritPetHabitat",
+            heightCacheFingerprint: "\(pet.rawValue):\(stage.rawValue)",
+            containsInteractiveControls: true)
+        menu.addItem(item)
     }
 
     func addActionableSections(

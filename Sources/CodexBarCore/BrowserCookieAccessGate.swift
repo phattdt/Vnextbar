@@ -149,7 +149,6 @@ public enum BrowserCookieAccessGate {
     }
 
     public static func withExplicitRetry<T>(
-        isolation: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$explicitRetryScope.withValue(ExplicitRetryScope()) {
@@ -159,7 +158,6 @@ public enum BrowserCookieAccessGate {
 
     static func withDeniedBrowsersForTesting<T>(
         _ browsers: [Browser],
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$deniedBrowsersForTesting.withValue(browsers) {
@@ -421,7 +419,6 @@ public enum BrowserCookieAccessGate {
     }
 
     public static func withExplicitRetry<T>(
-        isolation: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await operation()
@@ -429,7 +426,6 @@ public enum BrowserCookieAccessGate {
 
     static func withDeniedBrowsersForTesting<T>(
         _: [Browser],
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await operation()

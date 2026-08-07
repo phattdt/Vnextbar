@@ -1,7 +1,7 @@
 import CloudKit
 import CodexBarCore
+import Combine
 import Foundation
-import Observation
 import Security
 
 enum SyncAvailability: Equatable, Sendable {
@@ -19,12 +19,11 @@ struct SyncStatus: Equatable, Sendable {
 }
 
 @MainActor
-@Observable
-final class CloudSyncState {
-    var availability: SyncAvailability = .available
-    var status = SyncStatus()
-    var fleetDevices: [String: DeviceSyncPayload] = [:]
-    var fleetSnapshots: [String: AccountSnapshotSyncPayload] = [:]
+final class CloudSyncState: ObservableObject {
+    @Published var availability: SyncAvailability = .available
+    @Published var status = SyncStatus()
+    @Published var fleetDevices: [String: DeviceSyncPayload] = [:]
+    @Published var fleetSnapshots: [String: AccountSnapshotSyncPayload] = [:]
 }
 
 struct CloudSyncQuotaRetryState: Equatable, Sendable {

@@ -1,4 +1,4 @@
-import Observation
+import Combine
 
 struct IconPerfRefreshCycleMetrics {
     var updateIconsCalls = 0
@@ -8,16 +8,15 @@ struct IconPerfRefreshCycleMetrics {
 
 extension StatusItemController {
     func observeIconPerfRefreshCycleChanges() {
-        withObservationTracking {
-            _ = self.store.isRefreshing
-            _ = self.settings.debugLogLevel
-        } onChange: { [weak self] in
+        self.iconPerfObservationCancellable = Publishers.Merge(
+            self.store.$isRefreshing.map { _ in () }.eraseToAnyPublisher(),
+            self.settings.objectWillChange.eraseToAnyPublisher())
+            .sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeIconPerfRefreshCycleChanges()
                 self.handleIconPerfRefreshCycleChange()
             }
-        }
+            }
         self.handleIconPerfRefreshCycleChange()
     }
 

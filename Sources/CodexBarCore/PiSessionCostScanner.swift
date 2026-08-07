@@ -280,7 +280,7 @@ enum PiSessionCostScanner {
 
     private static func defaultSessionRoots(options: Options) -> [URL] {
         if options.piSessionsRoot != nil || options.ompSessionsRoot != nil {
-            return [options.piSessionsRoot, options.ompSessionsRoot].compactMap(\.self)
+            return [options.piSessionsRoot, options.ompSessionsRoot].compactMap { $0 }
         }
 
         let home = FileManager.default.homeDirectoryForCurrentUser
@@ -772,15 +772,15 @@ enum PiSessionCostScanner {
                 ?? usage["cache_read_tokens"]
                 ?? usage["cacheReadInputTokens"]
                 ?? usage["cache_read_input_tokens"])
-        let cacheWrite = self.readNonNegativeInt(
-            usage["cacheWrite"]
-                ?? usage["cacheWriteTokens"]
-                ?? usage["cache_write"]
-                ?? usage["cache_write_tokens"]
-                ?? usage["cacheCreationTokens"]
-                ?? usage["cache_creation_tokens"]
-                ?? usage["cacheCreationInputTokens"]
-                ?? usage["cache_creation_input_tokens"])
+        let directCacheWrite = usage["cacheWrite"]
+            ?? usage["cacheWriteTokens"]
+            ?? usage["cache_write"]
+            ?? usage["cache_write_tokens"]
+        let cacheCreation = usage["cacheCreationTokens"]
+            ?? usage["cache_creation_tokens"]
+            ?? usage["cacheCreationInputTokens"]
+            ?? usage["cache_creation_input_tokens"]
+        let cacheWrite = self.readNonNegativeInt(directCacheWrite ?? cacheCreation)
         let output = self.readNonNegativeInt(
             usage["output"]
                 ?? usage["outputTokens"]

@@ -1,16 +1,12 @@
 import AppKit
 import CodexBarCore
-import Observation
+import Combine
 
 extension StatusItemController {
     func observeCloudSyncChanges() {
-        withObservationTracking {
-            _ = self.cloudSyncState.fleetDevices
-            _ = self.cloudSyncState.fleetSnapshots
-        } onChange: { [weak self] in
+        self.cloudSyncObservationCancellable = self.cloudSyncState.objectWillChange.sink { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.observeCloudSyncChanges()
                 self.invalidateMenus(refreshOpenMenus: true)
             }
         }

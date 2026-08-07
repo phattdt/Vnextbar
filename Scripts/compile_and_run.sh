@@ -29,7 +29,7 @@ delete_keychain_service_items() {
   done
 }
 
-# Ensure Swift >= 5.5 (required for --arch flag in swift build)
+# This fork uses Swift 5.9 syntax and targets macOS 13 with Xcode 15.2.
 ensure_swift_version() {
   local swift_output
   local swift_ver
@@ -37,12 +37,12 @@ ensure_swift_version() {
   if [[ "$swift_output" =~ (Apple[[:space:]]+)?Swift[[:space:]]+version[[:space:]]+([0-9]+)\.([0-9]+)(\.[0-9]+)? ]]; then
     swift_ver="${BASH_REMATCH[2]}.${BASH_REMATCH[3]}${BASH_REMATCH[4]}"
   else
-    fail "Swift >= 5.5 required (found ${swift_output:-none}). Install Xcode or update swiftly."
+    fail "Swift >= 5.9 required (found ${swift_output:-none}). Install and select Xcode 15.2."
   fi
   local major minor
   major=$(echo "$swift_ver" | cut -d. -f1)
   minor=$(echo "$swift_ver" | cut -d. -f2)
-  if [[ "${major:-0}" -ge 6 ]] || { [[ "${major:-0}" -eq 5 ]] && [[ "${minor:-0}" -ge 5 ]]; }; then
+  if [[ "${major:-0}" -ge 6 ]] || { [[ "${major:-0}" -eq 5 ]] && [[ "${minor:-0}" -ge 9 ]]; }; then
     return 0
   fi
   # Try Xcode toolchain
@@ -53,7 +53,7 @@ ensure_swift_version() {
     export PATH="$(dirname "$xcrun_swift"):$PATH"
     return 0
   fi
-  fail "Swift >= 5.5 required (found ${swift_ver:-none}). Install Xcode or update swiftly."
+  fail "Swift >= 5.9 required (found ${swift_ver:-none}). Install and select Xcode 15.2."
 }
 
 has_signing_identity() {

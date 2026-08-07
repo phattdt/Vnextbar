@@ -72,8 +72,8 @@ public enum CodexBarLog {
 
     private static let lock = NSLock()
     private static let levelLock = NSLock()
-    private nonisolated(unsafe) static var isBootstrapped = false
-    private nonisolated(unsafe) static var currentLevel: Level = .info
+    private static var isBootstrapped = false
+    private static var currentLevel: Level = .info
 
     public static func bootstrapIfNeeded(_ config: Configuration) {
         self.lock.lock()
@@ -167,7 +167,15 @@ private struct DiscardLogHandler: LogHandler {
         set { self.metadata[metadataKey] = newValue }
     }
 
-    func log(event _: LogEvent) {}
+    func log(
+        level _: Logger.Level,
+        message _: Logger.Message,
+        metadata _: Logger.Metadata?,
+        source _: String,
+        file _: String,
+        function _: String,
+        line _: UInt)
+    {}
 }
 
 public struct CodexBarLogger: Sendable {

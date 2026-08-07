@@ -115,7 +115,7 @@ public enum CursorProviderDescriptor {
     {
         guard context.metric == .automatic else { return .unhandled }
         let total = context.snapshot.primary
-        let subquotas = [context.snapshot.secondary, context.snapshot.tertiary].compactMap(\.self)
+        let subquotas = [context.snapshot.secondary, context.snapshot.tertiary].compactMap { $0 }
         let usableSubquotas = subquotas.filter { $0.remainingPercent > 0 }
         if let total, total.remainingPercent <= 0 {
             return .resolved(total)
@@ -123,7 +123,7 @@ public enum CursorProviderDescriptor {
         if !subquotas.isEmpty, usableSubquotas.isEmpty {
             return .resolved(subquotas.max(by: { $0.usedPercent < $1.usedPercent }))
         }
-        return .resolved(([total].compactMap(\.self) + usableSubquotas)
+        return .resolved(([total].compactMap { $0 } + usableSubquotas)
             .max(by: { $0.usedPercent < $1.usedPercent }))
     }
 

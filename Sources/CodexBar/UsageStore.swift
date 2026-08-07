@@ -1,7 +1,7 @@
 import AppKit
 import CodexBarCore
+import Combine
 import Foundation
-import Observation
 import SweetCookieKit
 
 // MARK: - Observation helpers
@@ -61,27 +61,27 @@ extension UsageStore {
     }
 
     func observeSettingsChanges() {
-        withObservationTracking {
-            _ = self.backgroundWorkSettingsObservationToken
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.observeSettingsChanges()
-                self.invalidateProviderAvailabilityCache()
-                self.probeLogs = [:]
-                guard self.startupBehavior.automaticallyStartsBackgroundWork else { return }
-                self.startTimer()
-                self.startTokenTimer()
-                self.updateProviderRuntimes()
-                let enabledNow = Set(self.settings.enabledProvidersOrdered(
-                    metadataByProvider: self.providerMetadata))
-                if enabledNow != self.versionDetectionProviders {
-                    self.detectVersions()
+        guard self.settingsObservationCancellable == nil else { return }
+        self.settingsObservationCancellable = self.settings.$backgroundWorkSettingsRevision
+            .dropFirst()
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.invalidateProviderAvailabilityCache()
+                    self.probeLogs = [:]
+                    guard self.startupBehavior.automaticallyStartsBackgroundWork else { return }
+                    self.startTimer()
+                    self.startTokenTimer()
+                    self.updateProviderRuntimes()
+                    let enabledNow = Set(self.settings.enabledProvidersOrdered(
+                        metadataByProvider: self.providerMetadata))
+                    if enabledNow != self.versionDetectionProviders {
+                        self.detectVersions()
+                    }
+                    await self.refreshHistoricalDatasetIfNeeded()
+                    await self.refreshForSettingsChange()
                 }
-                await self.refreshHistoricalDatasetIfNeeded()
-                await self.refreshForSettingsChange()
             }
-        }
     }
 
     var backgroundWorkSettingsObservationToken: Int {
@@ -131,10 +131,9 @@ extension UsageStore {
 }
 
 @MainActor
-@Observable
-final class UsageStore {
-    nonisolated static let resetBoundaryRefreshGraceSeconds: TimeInterval = 30
-    nonisolated static let resetBoundaryRefreshMinimumDelaySeconds: TimeInterval = 5
+final class UsageStore: ObservableObject {
+    static let resetBoundaryRefreshGraceSeconds: TimeInterval = 30
+    static let resetBoundaryRefreshMinimumDelaySeconds: TimeInterval = 5
 
     private struct ProviderAvailabilityCacheEntry {
         let available: Bool
@@ -162,266 +161,267 @@ final class UsageStore {
         case dashboardWeb
     }
 
-    var snapshots: [ProviderInstanceID: UsageSnapshot] = [:]
-    var errors: [ProviderInstanceID: String] = [:]
-    var diagnostics: [ProviderInstanceID: String] = [:]
-    var geminiObservedConsumerTierDeprecation = false
-    var knownLimitsAvailabilityByProvider: [ProviderInstanceID: UsageLimitsAvailability] = [:]
-    var lastSourceLabels: [ProviderInstanceID: String] = [:]
-    var lastFetchAttempts: [ProviderInstanceID: [ProviderFetchAttempt]] = [:]
-    var accountSnapshots: [ProviderInstanceID: [TokenAccountUsageSnapshot]] = [:]
-    var tokenAccountLiveStateProviders: Set<ProviderInstanceID> = []
-    var codexAccountSnapshots: [CodexAccountUsageSnapshot] = []
-    var kiloScopeSnapshots: [KiloScopeSnapshot] = []
-    var claudeSwapAccountSnapshots: [ProviderAccountUsageSnapshot] = []
-    var claudeSwapLastRefreshAt: Date?
-    var claudeSwapLastError: String?
-    var claudeSwapDetectedVersion: String?
-    var claudeSwapRevision: UInt64 = 0
-    @ObservationIgnored var claudeSwapRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var claudeSwapTransientState = ClaudeSwapTransientState()
-    var tokenSnapshots: [ProviderInstanceID: CostUsageTokenSnapshot] = [:]
-    var tokenSnapshotPublications: [ProviderInstanceID: TokenSnapshotPublication] = [:]
-    var tokenSnapshotPublicationRevisions: [ProviderInstanceID: UInt64] = [:]
-    var tokenErrors: [ProviderInstanceID: String] = [:]
-    var tokenRefreshInFlight: Set<ProviderInstanceID> = []
-    var codexCostCatchUpActivity: CodexCostCatchUpActivity?
-    var spendDashboardCodexCostCatchUpActivity: CodexCostCatchUpActivity?
-    var spendDashboardCodexCostCatchUpRevision: UInt64 = 0
-    var credits: CreditsSnapshot?
-    var lastCreditsError: String?
-    var openAIDashboard: OpenAIDashboardSnapshot?
-    var lastOpenAIDashboardError: String?
-    var openAIDashboardRequiresLogin: Bool = false
-    var openAIDashboardCookieImportStatus: String?
-    var openAIDashboardCookieImportDebugLog: String?
-    var versions: [ProviderInstanceID: String] = [:]
-    @ObservationIgnored var versionDetectionProviders: Set<ProviderInstanceID> = []
-    var isRefreshing = false
-    var hasForcedRefreshEnrichmentInFlight = false
-    var refreshingProviders: Set<ProviderInstanceID> = []
-    var debugForceAnimation = false
-    var pathDebugInfo: PathDebugSnapshot = .empty
-    var statuses: [ProviderInstanceID: ProviderStatus] = [:]
-    var statusComponents: [ProviderInstanceID: [ProviderStatusComponent]] = [:]
-    var probeLogs: [ProviderInstanceID: String] = [:]
-    var historicalPaceRevision: Int = 0
-    var planUtilizationHistoryRevision: Int = 0
-    var providerStorageFootprints: [ProviderInstanceID: ProviderStorageFootprint] = [:]
-    @ObservationIgnored var lastCreditsSnapshot: CreditsSnapshot?
-    @ObservationIgnored var lastCreditsSnapshotAccountKey: String?
-    @ObservationIgnored var lastCreditsSource: CodexCreditsSource = .none
-    @ObservationIgnored var creditsFailureStreak: Int = 0
-    @ObservationIgnored var openAIDashboardAttachmentAuthorized: Bool = false {
+    @Published var snapshots: [ProviderInstanceID: UsageSnapshot] = [:]
+    @Published var errors: [ProviderInstanceID: String] = [:]
+    @Published var diagnostics: [ProviderInstanceID: String] = [:]
+    @Published var geminiObservedConsumerTierDeprecation = false
+    @Published var knownLimitsAvailabilityByProvider: [ProviderInstanceID: UsageLimitsAvailability] = [:]
+    @Published var lastSourceLabels: [ProviderInstanceID: String] = [:]
+    @Published var lastFetchAttempts: [ProviderInstanceID: [ProviderFetchAttempt]] = [:]
+    @Published var accountSnapshots: [ProviderInstanceID: [TokenAccountUsageSnapshot]] = [:]
+    @Published var tokenAccountLiveStateProviders: Set<ProviderInstanceID> = []
+    @Published var codexAccountSnapshots: [CodexAccountUsageSnapshot] = []
+    @Published var kiloScopeSnapshots: [KiloScopeSnapshot] = []
+    @Published var claudeSwapAccountSnapshots: [ProviderAccountUsageSnapshot] = []
+    @Published var claudeSwapLastRefreshAt: Date?
+    @Published var claudeSwapLastError: String?
+    @Published var claudeSwapDetectedVersion: String?
+    @Published var claudeSwapRevision: UInt64 = 0
+    var claudeSwapRefreshTask: Task<Void, Never>?
+    var claudeSwapTransientState = ClaudeSwapTransientState()
+    @Published var tokenSnapshots: [ProviderInstanceID: CostUsageTokenSnapshot] = [:]
+    @Published var tokenSnapshotPublications: [ProviderInstanceID: TokenSnapshotPublication] = [:]
+    @Published var tokenSnapshotPublicationRevisions: [ProviderInstanceID: UInt64] = [:]
+    @Published var tokenErrors: [ProviderInstanceID: String] = [:]
+    @Published var tokenRefreshInFlight: Set<ProviderInstanceID> = []
+    @Published var codexCostCatchUpActivity: CodexCostCatchUpActivity?
+    @Published var spendDashboardCodexCostCatchUpActivity: CodexCostCatchUpActivity?
+    @Published var spendDashboardCodexCostCatchUpRevision: UInt64 = 0
+    @Published var credits: CreditsSnapshot?
+    @Published var lastCreditsError: String?
+    @Published var openAIDashboard: OpenAIDashboardSnapshot?
+    @Published var lastOpenAIDashboardError: String?
+    @Published var openAIDashboardRequiresLogin: Bool = false
+    @Published var openAIDashboardCookieImportStatus: String?
+    @Published var openAIDashboardCookieImportDebugLog: String?
+    @Published var versions: [ProviderInstanceID: String] = [:]
+    var versionDetectionProviders: Set<ProviderInstanceID> = []
+    @Published var isRefreshing = false
+    @Published var hasForcedRefreshEnrichmentInFlight = false
+    @Published var refreshingProviders: Set<ProviderInstanceID> = []
+    @Published var debugForceAnimation = false
+    @Published var pathDebugInfo: PathDebugSnapshot = .empty
+    @Published var statuses: [ProviderInstanceID: ProviderStatus] = [:]
+    @Published var statusComponents: [ProviderInstanceID: [ProviderStatusComponent]] = [:]
+    @Published var probeLogs: [ProviderInstanceID: String] = [:]
+    @Published var historicalPaceRevision: Int = 0
+    @Published var planUtilizationHistoryRevision: Int = 0
+    @Published var providerStorageFootprints: [ProviderInstanceID: ProviderStorageFootprint] = [:]
+    var lastCreditsSnapshot: CreditsSnapshot?
+    var lastCreditsSnapshotAccountKey: String?
+    var lastCreditsSource: CodexCreditsSource = .none
+    var creditsFailureStreak: Int = 0
+    var openAIDashboardAttachmentAuthorized: Bool = false {
         didSet {
             guard self.openAIDashboardAttachmentAuthorized != oldValue else { return }
             self.openAIDashboardAttachmentRevision &+= 1
         }
     }
 
-    var openAIDashboardAttachmentRevision = 0
-    @ObservationIgnored var lastOpenAIDashboardSnapshot: OpenAIDashboardSnapshot?
-    @ObservationIgnored var lastOpenAIDashboardAttachmentAuthorized: Bool = false
-    @ObservationIgnored var lastOpenAIDashboardTargetEmail: String?
-    @ObservationIgnored var lastOpenAIDashboardTargetIsolationKey: String?
-    @ObservationIgnored var lastOpenAIDashboardAttemptAt: Date?
-    @ObservationIgnored var lastOpenAIDashboardCookieImportAttemptAt: Date?
-    @ObservationIgnored var lastOpenAIDashboardCookieImportEmail: String?
-    @ObservationIgnored var lastCodexAccountScopedRefreshGuard: CodexAccountScopedRefreshGuard?
-    @ObservationIgnored var lastCodexUsagePublicationGuard: CodexAccountScopedRefreshGuard?
-    @ObservationIgnored var lastKnownLiveSystemCodexEmail: String?
-    @ObservationIgnored var openAIWebAccountDidChange: Bool = false
-    @ObservationIgnored var creditsRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var creditsRefreshTaskKey: String?
-    @ObservationIgnored var openAIDashboardBackgroundRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var openAIDashboardBackgroundRefreshTaskKey: String?
-    @ObservationIgnored var openAIDashboardRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var openAIDashboardRefreshTaskKey: String?
-    @ObservationIgnored var openAIDashboardRefreshTaskToken: UUID?
-    @ObservationIgnored var _test_openAIDashboardCookieImportOverride: (@MainActor (
+    @Published var openAIDashboardAttachmentRevision = 0
+    var lastOpenAIDashboardSnapshot: OpenAIDashboardSnapshot?
+    var lastOpenAIDashboardAttachmentAuthorized: Bool = false
+    var lastOpenAIDashboardTargetEmail: String?
+    var lastOpenAIDashboardTargetIsolationKey: String?
+    var lastOpenAIDashboardAttemptAt: Date?
+    var lastOpenAIDashboardCookieImportAttemptAt: Date?
+    var lastOpenAIDashboardCookieImportEmail: String?
+    var lastCodexAccountScopedRefreshGuard: CodexAccountScopedRefreshGuard?
+    var lastCodexUsagePublicationGuard: CodexAccountScopedRefreshGuard?
+    var lastKnownLiveSystemCodexEmail: String?
+    var openAIWebAccountDidChange: Bool = false
+    var creditsRefreshTask: Task<Void, Never>?
+    var creditsRefreshTaskKey: String?
+    var openAIDashboardBackgroundRefreshTask: Task<Void, Never>?
+    var openAIDashboardBackgroundRefreshTaskKey: String?
+    var openAIDashboardRefreshTask: Task<Void, Never>?
+    var openAIDashboardRefreshTaskKey: String?
+    var openAIDashboardRefreshTaskToken: UUID?
+    var _test_openAIDashboardCookieImportOverride: (@MainActor (
         String?,
         Bool,
         ProviderCookieSource,
         CookieHeaderCache.Scope?,
         @escaping (String) -> Void) async throws -> OpenAIDashboardBrowserCookieImporter.ImportResult)?
-    @ObservationIgnored var _test_openAIDashboardLoaderOverride: (@MainActor (
+    var _test_openAIDashboardLoaderOverride: (@MainActor (
         String?,
         @escaping (String) -> Void,
         Bool,
         TimeInterval) async throws -> OpenAIDashboardSnapshot)?
-    @ObservationIgnored var _test_codexCreditsLoaderOverride: (@MainActor () async throws -> CreditsSnapshot)?
-    @ObservationIgnored var _test_codexResetCreditsFetcherOverride: CodexResetCreditsFetcher?
-    @ObservationIgnored var _test_widgetSnapshotSaveOverride: (@MainActor (WidgetSnapshot) async -> Void)?
-    @ObservationIgnored var _test_providerRefreshOverride: (@MainActor (UsageProvider) async -> Void)?
-    @ObservationIgnored var _test_providerFetchOutcomeOverride: (@MainActor (
+    var _test_codexCreditsLoaderOverride: (@MainActor () async throws -> CreditsSnapshot)?
+    var _test_codexResetCreditsFetcherOverride: CodexResetCreditsFetcher?
+    var _test_widgetSnapshotSaveOverride: (@MainActor (WidgetSnapshot) async -> Void)?
+    var _test_providerRefreshOverride: (@MainActor (UsageProvider) async -> Void)?
+    var _test_providerFetchOutcomeOverride: (@MainActor (
         UsageProvider) async -> ProviderFetchOutcome)?
-    @ObservationIgnored var _test_tokenUsageRefreshOverride: (@MainActor (UsageProvider, Bool) async -> Void)?
-    @ObservationIgnored var _test_tokenUsageSnapshotLoaderOverride: (@MainActor (
+    var _test_tokenUsageRefreshOverride: (@MainActor (UsageProvider, Bool) async -> Void)?
+    var _test_tokenUsageSnapshotLoaderOverride: (@MainActor (
         UsageProvider,
         Bool,
         Date,
         String?,
         Int) async throws -> CostUsageTokenSnapshot)?
-    @ObservationIgnored var _test_cachedCodexTokenSnapshotLoaderOverride: (@MainActor (
+    var _test_cachedCodexTokenSnapshotLoaderOverride: (@MainActor (
         Date,
         String?,
         Int) async -> (
         snapshot: CostUsageTokenSnapshot,
         lastRefreshAt: Date?,
         staleSnapshotUpdatedAt: Date?)?)?
-    @ObservationIgnored var _test_codexCostCatchUpStatusOverride: (@MainActor (
+    var _test_codexCostCatchUpStatusOverride: (@MainActor (
         String?) async -> CostUsageFetcher.CodexScanCatchUpStatus)?
-    @ObservationIgnored var _test_codexCostCatchUpAdvanceOverride: (@MainActor (
+    var _test_codexCostCatchUpAdvanceOverride: (@MainActor (
         Date,
         String?,
         Int) async throws -> CostUsageFetcher.CodexScanCatchUpStatus)?
-    @ObservationIgnored var _test_codexCostCatchUpSleepOverride: (@MainActor (
+    var _test_codexCostCatchUpSleepOverride: (@MainActor (
         TimeInterval) async throws -> Void)?
-    @ObservationIgnored var _test_codexCostCatchUpResourceStateOverride: (@MainActor () -> (
+    var _test_codexCostCatchUpResourceStateOverride: (@MainActor () -> (
         powerSource: CodexCostCatchUpPowerSource,
         lowPowerModeEnabled: Bool,
         thermalState: ProcessInfo.ThermalState))?
-    @ObservationIgnored var _test_spendDashboardCodexCostCatchUpStatusOverride: (@MainActor (
+    var _test_spendDashboardCodexCostCatchUpStatusOverride: (@MainActor (
         CodexSpendScanRequest) async -> CostUsageFetcher.CodexScanCatchUpStatus)?
-    @ObservationIgnored var _test_spendDashboardCodexCostCatchUpAdvanceOverride: (@MainActor (
+    var _test_spendDashboardCodexCostCatchUpAdvanceOverride: (@MainActor (
         CodexSpendScanRequest,
         Date,
         Int) async throws -> CostUsageFetcher.CodexScanCatchUpStatus)?
-    @ObservationIgnored var _test_spendDashboardCodexCostCatchUpSleepOverride: (@MainActor (
+    var _test_spendDashboardCodexCostCatchUpSleepOverride: (@MainActor (
         TimeInterval) async throws -> Void)?
-    @ObservationIgnored var _test_spendDashboardCodexCostCatchUpResourceStateOverride: (@MainActor () -> (
+    var _test_spendDashboardCodexCostCatchUpResourceStateOverride: (@MainActor () -> (
         powerSource: CodexCostCatchUpPowerSource,
         lowPowerModeEnabled: Bool,
         thermalState: ProcessInfo.ThermalState))?
-    @ObservationIgnored var _test_providerStatusFetchOverride: (@MainActor (
+    var _test_providerStatusFetchOverride: (@MainActor (
         UsageProvider) async throws -> ProviderStatus)?
-    @ObservationIgnored var _test_forcedRefreshEnrichmentWaitObserver: (@MainActor () -> Void)?
-    @ObservationIgnored var _test_startupConnectivityRetryScheduled: (@MainActor (Int, TimeInterval) -> Void)?
-    @ObservationIgnored var _test_startupConnectivityRetrySleepOverride: (@MainActor (
+    var _test_forcedRefreshEnrichmentWaitObserver: (@MainActor () -> Void)?
+    var _test_startupConnectivityRetryScheduled: (@MainActor (Int, TimeInterval) -> Void)?
+    var _test_startupConnectivityRetrySleepOverride: (@MainActor (
         TimeInterval) async throws -> Void)?
-    @ObservationIgnored var widgetSnapshotPersistTask: Task<Void, Never>?
-    @ObservationIgnored var lastQueuedWidgetSnapshot: WidgetSnapshot?
-    @ObservationIgnored let widgetSnapshotURL: URL?
-    @ObservationIgnored var widgetUsagePreservationBlockedProviders: Set<ProviderInstanceID> = []
+    var widgetSnapshotPersistTask: Task<Void, Never>?
+    var lastQueuedWidgetSnapshot: WidgetSnapshot?
+    let widgetSnapshotURL: URL?
+    var widgetUsagePreservationBlockedProviders: Set<ProviderInstanceID> = []
 
-    @ObservationIgnored let codexFetcher: UsageFetcher
-    @ObservationIgnored let claudeFetcher: any ClaudeUsageFetching
-    @ObservationIgnored let costUsageFetcher: CostUsageFetcher
-    @ObservationIgnored let browserDetection: BrowserDetection
-    @ObservationIgnored private let registry: ProviderRegistry
-    @ObservationIgnored let settings: SettingsStore
-    @ObservationIgnored let environmentBase: [String: String]
-    @ObservationIgnored let pluginApprovalStore = ProviderPluginApprovalStore()
-    @ObservationIgnored let sessionQuotaNotifier: any SessionQuotaNotifying
-    @ObservationIgnored let sessionQuotaLogger = CodexBarLog.logger(LogCategories.sessionQuota)
+    let codexFetcher: UsageFetcher
+    let claudeFetcher: any ClaudeUsageFetching
+    let costUsageFetcher: CostUsageFetcher
+    let browserDetection: BrowserDetection
+    private let registry: ProviderRegistry
+    let settings: SettingsStore
+    let environmentBase: [String: String]
+    let pluginApprovalStore = ProviderPluginApprovalStore()
+    let sessionQuotaNotifier: any SessionQuotaNotifying
+    let sessionQuotaLogger = CodexBarLog.logger(LogCategories.sessionQuota)
     // Provider-specific by design: OpenAI web and Augment runtime diagnostics have dedicated app-owned log streams.
-    @ObservationIgnored let openAIWebLogger = CodexBarLog.logger(LogCategories.provider(.openai, scope: "web"))
-    @ObservationIgnored private let tokenCostLogger = CodexBarLog.logger(LogCategories.tokenCost)
-    @ObservationIgnored let augmentLogger = CodexBarLog.logger(LogCategories.provider(.augment))
-    @ObservationIgnored let providerLogger = CodexBarLog.logger(LogCategories.providers)
-    @ObservationIgnored let adaptiveRefreshLogger = CodexBarLog.logger(LogCategories.adaptiveRefresh)
-    @ObservationIgnored var openAIWebDebugLines: [String] = []
-    @ObservationIgnored var failureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
-    @ObservationIgnored var tokenFailureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
-    @ObservationIgnored var providerSpecs: [UsageProvider: ProviderSpec] = [:]
-    @ObservationIgnored let providerMetadata: [UsageProvider: ProviderMetadata]
-    @ObservationIgnored var providerRuntimes: [ProviderInstanceID: any ProviderRuntime] = [:]
-    @ObservationIgnored var providerRefreshCoordinator = ProviderRefreshCoordinator<ProviderInstanceID>()
-    @ObservationIgnored var providerRefreshPublicationContexts:
+    let openAIWebLogger = CodexBarLog.logger(LogCategories.provider(.openai, scope: "web"))
+    private let tokenCostLogger = CodexBarLog.logger(LogCategories.tokenCost)
+    let augmentLogger = CodexBarLog.logger(LogCategories.provider(.augment))
+    let providerLogger = CodexBarLog.logger(LogCategories.providers)
+    let adaptiveRefreshLogger = CodexBarLog.logger(LogCategories.adaptiveRefresh)
+    var openAIWebDebugLines: [String] = []
+    var failureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
+    var tokenFailureGates: [ProviderInstanceID: ConsecutiveFailureGate] = [:]
+    var providerSpecs: [UsageProvider: ProviderSpec] = [:]
+    let providerMetadata: [UsageProvider: ProviderMetadata]
+    var providerRuntimes: [ProviderInstanceID: any ProviderRuntime] = [:]
+    var providerRefreshCoordinator = ProviderRefreshCoordinator<ProviderInstanceID>()
+    var providerRefreshPublicationContexts:
         [ProviderInstanceID: ProviderRefreshPublicationContext] = [:]
-    @ObservationIgnored var providerCleanupRevisions: [ProviderInstanceID: UInt64] = [:]
-    @ObservationIgnored private var providerAvailabilityCache:
+    var providerCleanupRevisions: [ProviderInstanceID: UInt64] = [:]
+    private var providerAvailabilityCache:
         [ProviderInstanceID: ProviderAvailabilityCacheEntry] = [:]
-    @ObservationIgnored var accountInfoCache: [ProviderInstanceID: AccountInfoCacheEntry] = [:]
-    @ObservationIgnored private var timerTask: Task<Void, Never>?
+    var accountInfoCache: [ProviderInstanceID: AccountInfoCacheEntry] = [:]
+    private var timerTask: Task<Void, Never>?
+    private var settingsObservationCancellable: AnyCancellable?
     /// In-memory only; resets on every launch.
-    @ObservationIgnored private(set) var lastMenuOpenAt: Date?
+    private(set) var lastMenuOpenAt: Date?
     /// Latest local Codex/Claude transcript activity observed by the existing session scanner.
     /// In-memory only; paths and session identities never enter the refresh policy.
-    @ObservationIgnored private(set) var lastCodingActivityAt: Date?
-    @ObservationIgnored var adaptiveRefreshScheduledAt: Date?
-    @ObservationIgnored var tokenTimerTask: Task<Void, Never>?
-    @ObservationIgnored var tokenRefreshSequenceTask: Task<Void, Never>?
-    @ObservationIgnored var tokenRefreshSequenceToken: UUID?
-    @ObservationIgnored var tokenRefreshSequenceProvider: ProviderInstanceID?
-    @ObservationIgnored var tokenRefreshRetryProviders: Set<ProviderInstanceID> = []
-    @ObservationIgnored var codexCostCatchUpTask: Task<Void, Never>?
-    @ObservationIgnored var codexCostCatchUpToken: UUID?
-    @ObservationIgnored var codexCostCatchUpScopeSignature: String?
-    @ObservationIgnored var codexCostCatchUpMode: CodexCostCatchUpMode = .automatic
-    @ObservationIgnored var codexCostCatchUpStopRequested = false
-    @ObservationIgnored var codexCostCatchUpPassIsRunning = false
-    @ObservationIgnored var spendDashboardCodexCostCatchUpTask: Task<Void, Never>?
-    @ObservationIgnored var spendDashboardCodexCostCatchUpToken: UUID?
-    @ObservationIgnored var spendDashboardCodexCostCatchUpScopeSignature: String?
-    @ObservationIgnored var spendDashboardCodexCostCatchUpMode: CodexCostCatchUpMode = .automatic
-    @ObservationIgnored var spendDashboardCodexCostCatchUpStopRequested = false
-    @ObservationIgnored var spendDashboardCodexCostCatchUpPassIsRunning = false
-    @ObservationIgnored var forcedRefreshEnrichmentTask: Task<Void, Never>?
-    @ObservationIgnored var forcedRefreshEnrichmentToken: UUID?
-    @ObservationIgnored var pendingForcedRefreshEnrichmentTask: Task<Void, Never>?
-    @ObservationIgnored var pendingForcedRefreshEnrichmentToken: UUID?
-    @ObservationIgnored var forcedRefreshEnrichmentGeneration: UInt64 = 0
-    @ObservationIgnored var requiredRefreshTask: Task<Bool, Never>?
-    @ObservationIgnored var requiredRefreshTaskToken: UUID?
-    @ObservationIgnored var pendingRequiredRefreshRequest: RequiredRefreshRequest?
-    @ObservationIgnored var requiredRefreshRequestGeneration: UInt64 = 0
-    @ObservationIgnored var requiredRefreshCompletedGeneration: UInt64 = 0
-    @ObservationIgnored var memoryPressureReliefTask: Task<Void, Never>?
-    @ObservationIgnored var startupConnectivityRetryTask: Task<Void, Never>?
-    @ObservationIgnored var startupConnectivityRetryNeeded = false
-    @ObservationIgnored var startupConnectivityRetryRefreshActive = false
-    @ObservationIgnored var storageRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var storageRefreshGeneration: UInt64 = 0
-    @ObservationIgnored var storageRefreshInFlightSignature: String?
-    @ObservationIgnored var storageRefreshInFlightRequestKey: String?
-    @ObservationIgnored var lastStorageRefreshSignature: String?
-    @ObservationIgnored var lastStorageRefreshRequestKey: String?
-    @ObservationIgnored var lastStorageRefreshAt: Date?
-    @ObservationIgnored var managedCodexAccountsForStorageOverride: [ManagedCodexAccount]?
-    @ObservationIgnored private var pathDebugRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var resetBoundaryRefreshTask: Task<Void, Never>?
-    @ObservationIgnored var scheduledResetBoundaryRefreshAt: Date?
-    @ObservationIgnored var attemptedResetBoundaryRefreshes: Set<Date> = []
-    @ObservationIgnored var codexPlanHistoryBackfillTask: Task<Void, Never>?
-    @ObservationIgnored let historicalUsageHistoryStore: HistoricalUsageHistoryStore
-    @ObservationIgnored let planUtilizationHistoryStore: PlanUtilizationHistoryStore
-    @ObservationIgnored let codexAccountUsageSnapshotStore: (any CodexAccountUsageSnapshotStoring)?
-    @ObservationIgnored var codexHistoricalDataset: CodexHistoricalDataset?
-    @ObservationIgnored var codexHistoricalDatasetAccountKey: String?
-    @ObservationIgnored var lastKnownResetSnapshots: [ProviderInstanceID: UsageSnapshot] = [:]
-    @ObservationIgnored var deepseekProfileTransition: DeepSeekProfileTransition?
-    @ObservationIgnored var sessionQuotaTransitionStates: [ProviderInstanceID: SessionQuotaTransitionState] = [:]
-    @ObservationIgnored var codexSessionQuotaBaselineRequirement: CodexSessionQuotaBaselineRequirement?
+    private(set) var lastCodingActivityAt: Date?
+    var adaptiveRefreshScheduledAt: Date?
+    var tokenTimerTask: Task<Void, Never>?
+    var tokenRefreshSequenceTask: Task<Void, Never>?
+    var tokenRefreshSequenceToken: UUID?
+    var tokenRefreshSequenceProvider: ProviderInstanceID?
+    var tokenRefreshRetryProviders: Set<ProviderInstanceID> = []
+    var codexCostCatchUpTask: Task<Void, Never>?
+    var codexCostCatchUpToken: UUID?
+    var codexCostCatchUpScopeSignature: String?
+    var codexCostCatchUpMode: CodexCostCatchUpMode = .automatic
+    var codexCostCatchUpStopRequested = false
+    var codexCostCatchUpPassIsRunning = false
+    var spendDashboardCodexCostCatchUpTask: Task<Void, Never>?
+    var spendDashboardCodexCostCatchUpToken: UUID?
+    var spendDashboardCodexCostCatchUpScopeSignature: String?
+    var spendDashboardCodexCostCatchUpMode: CodexCostCatchUpMode = .automatic
+    var spendDashboardCodexCostCatchUpStopRequested = false
+    var spendDashboardCodexCostCatchUpPassIsRunning = false
+    var forcedRefreshEnrichmentTask: Task<Void, Never>?
+    var forcedRefreshEnrichmentToken: UUID?
+    var pendingForcedRefreshEnrichmentTask: Task<Void, Never>?
+    var pendingForcedRefreshEnrichmentToken: UUID?
+    var forcedRefreshEnrichmentGeneration: UInt64 = 0
+    var requiredRefreshTask: Task<Bool, Never>?
+    var requiredRefreshTaskToken: UUID?
+    var pendingRequiredRefreshRequest: RequiredRefreshRequest?
+    var requiredRefreshRequestGeneration: UInt64 = 0
+    var requiredRefreshCompletedGeneration: UInt64 = 0
+    var memoryPressureReliefTask: Task<Void, Never>?
+    var startupConnectivityRetryTask: Task<Void, Never>?
+    var startupConnectivityRetryNeeded = false
+    var startupConnectivityRetryRefreshActive = false
+    var storageRefreshTask: Task<Void, Never>?
+    var storageRefreshGeneration: UInt64 = 0
+    var storageRefreshInFlightSignature: String?
+    var storageRefreshInFlightRequestKey: String?
+    var lastStorageRefreshSignature: String?
+    var lastStorageRefreshRequestKey: String?
+    var lastStorageRefreshAt: Date?
+    var managedCodexAccountsForStorageOverride: [ManagedCodexAccount]?
+    private var pathDebugRefreshTask: Task<Void, Never>?
+    var resetBoundaryRefreshTask: Task<Void, Never>?
+    var scheduledResetBoundaryRefreshAt: Date?
+    var attemptedResetBoundaryRefreshes: Set<Date> = []
+    var codexPlanHistoryBackfillTask: Task<Void, Never>?
+    let historicalUsageHistoryStore: HistoricalUsageHistoryStore
+    let planUtilizationHistoryStore: PlanUtilizationHistoryStore
+    let codexAccountUsageSnapshotStore: (any CodexAccountUsageSnapshotStoring)?
+    var codexHistoricalDataset: CodexHistoricalDataset?
+    var codexHistoricalDatasetAccountKey: String?
+    var lastKnownResetSnapshots: [ProviderInstanceID: UsageSnapshot] = [:]
+    var deepseekProfileTransition: DeepSeekProfileTransition?
+    var sessionQuotaTransitionStates: [ProviderInstanceID: SessionQuotaTransitionState] = [:]
+    var codexSessionQuotaBaselineRequirement: CodexSessionQuotaBaselineRequirement?
     var codexSessionQuotaBaselineRequired: Bool {
         self.codexSessionQuotaBaselineRequirement != nil
     }
 
-    @ObservationIgnored var quotaWarningState: [QuotaWarningStateKey: QuotaWarningState] = [:]
-    @ObservationIgnored let hookRateLimiter = HookRateLimiter()
-    @ObservationIgnored var providerStatusHadIssue: [ProviderInstanceID: Bool] = [:]
+    var quotaWarningState: [QuotaWarningStateKey: QuotaWarningState] = [:]
+    let hookRateLimiter = HookRateLimiter()
+    var providerStatusHadIssue: [ProviderInstanceID: Bool] = [:]
     /// Last observed usage fraction (0...1) per account and quota-warning lane, used
     /// to detect upward crossings of a quota_low hook rule's own threshold.
-    @ObservationIgnored var quotaLowHookUsage: [QuotaWarningStateKey: Double] = [:]
-    @ObservationIgnored var quotaLowHookConfigRevision: Int?
-    @ObservationIgnored var predictivePaceWarningNotifiedKeys: Set<PredictivePaceWarningStateKey> = []
-    @ObservationIgnored var lastPermissionPromptNotificationAt: [ProviderInstanceID: Date] = [:]
-    @ObservationIgnored var lastTokenFetchAt: [ProviderInstanceID: Date] = [:]
-    @ObservationIgnored var lastTokenFetchScope: [ProviderInstanceID: String] = [:]
-    @ObservationIgnored var planUtilizationHistory: [ProviderInstanceID: PlanUtilizationHistoryBuckets] = [:]
-    @ObservationIgnored var sessionEquivalentBurnCache: [ProviderInstanceID: SessionEquivalentBurnCacheEntry] = [:]
-    @ObservationIgnored var sessionEquivalentHistoryScanCount: Int = 0
+    var quotaLowHookUsage: [QuotaWarningStateKey: Double] = [:]
+    var quotaLowHookConfigRevision: Int?
+    var predictivePaceWarningNotifiedKeys: Set<PredictivePaceWarningStateKey> = []
+    var lastPermissionPromptNotificationAt: [ProviderInstanceID: Date] = [:]
+    var lastTokenFetchAt: [ProviderInstanceID: Date] = [:]
+    var lastTokenFetchScope: [ProviderInstanceID: String] = [:]
+    var planUtilizationHistory: [ProviderInstanceID: PlanUtilizationHistoryBuckets] = [:]
+    var sessionEquivalentBurnCache: [ProviderInstanceID: SessionEquivalentBurnCacheEntry] = [:]
+    var sessionEquivalentHistoryScanCount: Int = 0
 
     /// Background load task; cleared on deinit and on the cancel test seam.
-    @ObservationIgnored var planUtilizationHistoryLoadTask: Task<Void, Never>?
+    var planUtilizationHistoryLoadTask: Task<Void, Never>?
     /// Set once after the load completes. Gates mutation paths and sync menu
     /// accessors so they cannot race the decode or write empty history back to disk.
-    @ObservationIgnored var planUtilizationHistoryLoaded: Bool = false
-    @ObservationIgnored var sessionLimitResetDetectorStates: [String: LimitResetDetectorState] = [:]
-    @ObservationIgnored var weeklyLimitResetDetectorStates: [String: LimitResetDetectorState] = [:]
-    @ObservationIgnored private var hasCompletedInitialRefresh: Bool = false
-    @ObservationIgnored private let providerAvailabilityCacheTTL: TimeInterval = 1
-    @ObservationIgnored let accountInfoCacheTTL: TimeInterval = 30
+    var planUtilizationHistoryLoaded: Bool = false
+    var sessionLimitResetDetectorStates: [String: LimitResetDetectorState] = [:]
+    var weeklyLimitResetDetectorStates: [String: LimitResetDetectorState] = [:]
+    private var hasCompletedInitialRefresh: Bool = false
+    private let providerAvailabilityCacheTTL: TimeInterval = 1
+    let accountInfoCacheTTL: TimeInterval = 30
     /// Token scans can cause an additional widget snapshot publication. Keep the shortest automatic
     /// cadence at five minutes so one- and two-minute provider refreshes do not exhaust WidgetKit's
     /// reload budget or repeatedly traverse large local histories.
@@ -446,9 +446,9 @@ final class UsageStore {
             lowPowerModeEnabled: lowPowerModeEnabled)
     }
 
-    @ObservationIgnored let tokenFetchTimeout: TimeInterval = 10 * 60
-    @ObservationIgnored let startupBehavior: StartupBehavior
-    @ObservationIgnored let planUtilizationPersistenceCoordinator: PlanUtilizationHistoryPersistenceCoordinator
+    let tokenFetchTimeout: TimeInterval = 10 * 60
+    let startupBehavior: StartupBehavior
+    let planUtilizationPersistenceCoordinator: PlanUtilizationHistoryPersistenceCoordinator
 
     init(
         fetcher: UsageFetcher,
@@ -692,7 +692,7 @@ final class UsageStore {
     }
 
     #if DEBUG
-    @ObservationIgnored private(set) var completedRefreshCountForTesting = 0
+    private(set) var completedRefreshCountForTesting = 0
     #endif
 
     @discardableResult
@@ -820,6 +820,9 @@ final class UsageStore {
         #if DEBUG
         self.completedRefreshCountForTesting += 1
         #endif
+        if !SettingsStore.isRunningTests, !self.snapshots.isEmpty {
+            LegendaryPetStore.shared.awardCodingActivityExperience()
+        }
         return true
     }
 
@@ -844,9 +847,9 @@ final class UsageStore {
     }
 
     #if DEBUG
-    @ObservationIgnored private(set) var refreshTimerSleepOverrideForTesting: Duration?
-    @ObservationIgnored private(set) var fixedRefreshIntervalForTesting: TimeInterval?
-    @ObservationIgnored var adaptiveRefreshComputedIntervalForTesting: TimeInterval?
+    private(set) var refreshTimerSleepOverrideForTesting: Duration?
+    private(set) var fixedRefreshIntervalForTesting: TimeInterval?
+    var adaptiveRefreshComputedIntervalForTesting: TimeInterval?
 
     /// Sets this store's timer sleep override and restarts the timer with it applied, so tests can
     /// observe multiple fixed/adaptive ticks without waiting real minutes. The reason/delay a tick

@@ -2,8 +2,8 @@ import CodexBarCore
 import Foundation
 
 extension UsageStore {
-    private nonisolated static let limitResetThreshold = 1.0
-    private nonisolated static let claudeWeeklyRecoveryObservationCount = 2
+    private static let limitResetThreshold = 1.0
+    private static let claudeWeeklyRecoveryObservationCount = 2
 
     struct LimitResetDetectorState: Codable, Equatable {
         let wasAboveThreshold: Bool

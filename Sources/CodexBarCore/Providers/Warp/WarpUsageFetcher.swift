@@ -65,7 +65,10 @@ public struct WarpUsageSnapshot: Sendable {
            let expiry = self.bonusNextExpiration,
            self.bonusNextExpirationRemaining > 0
         {
-            let dateText = expiry.formatted(date: .abbreviated, time: .shortened)
+            let dateText = FoundationFormattingCompatibility.date(
+                expiry,
+                dateStyle: .medium,
+                timeStyle: .short)
             bonusDetail = "\(self.bonusNextExpirationRemaining) credits expires on \(dateText)"
         }
 

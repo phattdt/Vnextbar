@@ -311,7 +311,7 @@ extension UsageStore {
         }
 
         var trustedCandidates = ownerMatchesPrevious
-            ? [self.snapshots[.codex], self.lastKnownResetSnapshots[.codex]].compactMap(\.self)
+            ? [self.snapshots[.codex], self.lastKnownResetSnapshots[.codex]].compactMap { $0 }
             : []
         if let hydratedSnapshot = hydratedPrior?.snapshot {
             trustedCandidates.append(hydratedSnapshot)
@@ -561,7 +561,7 @@ extension UsageStore {
             beforeFetch: input.beforeFetch?.activeAccountIdentity,
             afterFetch: historyAccountState.activeAccountIdentity,
             observedAccountUuids: [input.beforeFetch?.activeAccountUuid, historyAccountState.activeAccountUuid]
-                .compactMap(\.self),
+                .compactMap { $0 },
             shouldTrack: shouldTrackActiveAccount,
             environment: input.environment)
         let credentialsChanged = shouldTrackActiveAccount && (

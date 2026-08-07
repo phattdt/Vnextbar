@@ -92,7 +92,7 @@ extension UsageStore {
             // Ignore synthesized placeholder lanes (e.g. Claude web's null `five_hour` 0% session) so a
             // fully exhausted weekly-only account is excluded rather than kept eligible by a phantom 0%.
             let percents = [snapshot.primary, snapshot.secondary]
-                .compactMap(\.self)
+                .compactMap { $0 }
                 .filter { !$0.isSyntheticPlaceholder }
                 .map(\.usedPercent)
             guard !percents.isEmpty else { return true }
@@ -121,7 +121,7 @@ extension UsageStore {
                 snapshot.primary?.usedPercent,
                 snapshot.secondary?.usedPercent,
                 snapshot.tertiary?.usedPercent,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             guard !percents.isEmpty else { return true }
             return percents.allSatisfy { $0 >= 100 }
         }
@@ -132,7 +132,7 @@ extension UsageStore {
                 snapshot.primary?.usedPercent,
                 snapshot.secondary?.usedPercent,
                 snapshot.tertiary?.usedPercent,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             guard !percents.isEmpty else { return true }
             return percents.allSatisfy { $0 >= 100 }
         }
@@ -159,6 +159,6 @@ extension UsageStore {
         -> [RateWindow]
     {
         let windows = IconRemainingResolver.resolvedWindows(snapshot: snapshot, style: .antigravity)
-        return [windows.primary, windows.secondary].compactMap(\.self)
+        return [windows.primary, windows.secondary].compactMap { $0 }
     }
 }

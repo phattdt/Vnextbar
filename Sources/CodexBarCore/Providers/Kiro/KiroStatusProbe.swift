@@ -107,7 +107,7 @@ public struct KiroUsageSnapshot: Sendable {
                 secondaryValue: [
                     "of \(UsageFormatter.kiroCreditNumber(total))",
                     self.bonusExpiryDays.map { "expires in \($0)d" },
-                ].compactMap(\.self).joined(separator: " · ")))
+                ].compactMap { $0 }.joined(separator: " · ")))
         }
         if let overagesStatus = self.overagesStatus {
             detailRows.append(.makeRow(label: "Overages", value: overagesStatus))

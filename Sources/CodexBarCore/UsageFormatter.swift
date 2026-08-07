@@ -9,8 +9,8 @@ public enum UsageFormatter {
     private final class BundleToken {}
 
     private static let localizationLock = NSLock()
-    private nonisolated(unsafe) static var localizationProvider: (@Sendable (String) -> String)?
-    private nonisolated(unsafe) static var localeProvider: (@Sendable () -> Locale)?
+    private static var localizationProvider: (@Sendable (String) -> String)?
+    private static var localeProvider: (@Sendable () -> Locale)?
 
     public static func setLocalizationProvider(_ provider: @escaping @Sendable (String) -> String) {
         self.localizationLock.lock()
@@ -131,15 +131,24 @@ public enum UsageFormatter {
         // Human-friendly phrasing: today / tomorrow / date+time.
         let calendar = Calendar.current
         if calendar.isDate(date, inSameDayAs: now) {
-            return date.formatted(.dateTime.hour().minute().locale(self.currentLocale()))
+            return FoundationFormattingCompatibility.date(
+                date,
+                template: "jm",
+                locale: self.currentLocale())
         }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
            calendar.isDate(date, inSameDayAs: tomorrow)
         {
-            let timeStr = date.formatted(.dateTime.hour().minute().locale(self.currentLocale()))
+            let timeStr = FoundationFormattingCompatibility.date(
+                date,
+                template: "jm",
+                locale: self.currentLocale())
             return self.localized("reset_tomorrow_format", timeStr)
         }
-        return date.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(self.currentLocale()))
+        return FoundationFormattingCompatibility.date(
+            date,
+            template: "MMM d jm",
+            locale: self.currentLocale())
     }
 
     public static func resetLine(
@@ -199,7 +208,10 @@ public enum UsageFormatter {
         } else {
             return self.localized(
                 "Updated absolute %@",
-                date.formatted(.dateTime.hour().minute().locale(self.currentLocale())))
+                FoundationFormattingCompatibility.date(
+                    date,
+                    template: "jm",
+                    locale: self.currentLocale()))
         }
     }
 
@@ -304,7 +316,7 @@ public enum UsageFormatter {
     /// Formats a USD value with proper negative handling and thousand separators.
     /// Uses Swift's modern FormatStyle API (iOS 15+/macOS 12+) for robust, locale-aware formatting.
     public static func usdString(_ value: Double) -> String {
-        value.formatted(.currency(code: "USD").locale(Locale(identifier: "en_US")))
+        FoundationFormattingCompatibility.currency(value, code: "USD")
     }
 
     public static let costEstimateHint = "Estimated from local logs · may differ from your bill"
@@ -317,17 +329,17 @@ public enum UsageFormatter {
     /// Uses FormatStyle with explicit en_US locale to ensure consistent formatting
     /// regardless of the user's system locale (e.g., pt-BR users see $54.72 not US$ 54,72).
     public static func currencyString(_ value: Double, currencyCode: String) -> String {
-        value.formatted(.currency(code: currencyCode).locale(Locale(identifier: "en_US")))
+        FoundationFormattingCompatibility.currency(value, code: currencyCode)
     }
 
     public static func compactCurrencyString(_ value: Double, currencyCode: String) -> String {
         if value != 0, abs(value) < 1 {
             return self.currencyString(value, currencyCode: currencyCode)
         }
-        return value.formatted(
-            .currency(code: currencyCode)
-                .precision(.fractionLength(0))
-                .locale(Locale(identifier: "en_US")))
+        return FoundationFormattingCompatibility.currency(
+            value,
+            code: currencyCode,
+            maximumFractionDigits: 0)
     }
 
     public static func tokenCountString(_ value: Int) -> String {
@@ -477,7 +489,7 @@ public enum UsageFormatter {
         }
 
         let tokenDetail = totalTokens.map(self.tokenCountString)
-        let parts = [costDetail, tokenDetail].compactMap(\.self)
+        let parts = [costDetail, tokenDetail].compactMap { $0 }
         guard !parts.isEmpty else { return nil }
         return parts.joined(separator: " · ")
     }

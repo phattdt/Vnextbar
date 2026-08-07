@@ -170,8 +170,8 @@ private struct MenuBarLayoutPaletteGroup: Identifiable {
 
 @MainActor
 struct MenuBarLayoutEditor: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
 
     @State private var scope: MenuBarLayoutEditorScope = .all
     @State private var selectedPosition: MenuBarLayoutPosition?
@@ -291,7 +291,7 @@ struct MenuBarLayoutEditor: View {
         .onDeleteCommand {
             self.removeSelectedToken()
         }
-        .onChange(of: self.scope) { _, _ in
+        .onChange(of: self.scope) { _ in
             self.selectedPosition = nil
         }
     }
@@ -415,10 +415,6 @@ struct MenuBarLayoutEditor: View {
                     }
                     .buttonStyle(.plain)
                     .focusable()
-                    .onKeyPress(keys: [.space, .return], phases: [.down]) { _ in
-                        self.selectedPosition = position
-                        return .handled
-                    }
                     .draggable(MenuBarLayoutDragItem.placed(token, at: position, in: self.layout))
                     .dropDestination(for: MenuBarLayoutDragItem.self) { items, _ in
                         self.insert(items.first, at: position)
@@ -500,10 +496,6 @@ struct MenuBarLayoutEditor: View {
                     }
                     .buttonStyle(.plain)
                     .focusable()
-                    .onKeyPress(keys: [.space, .return], phases: [.down]) { _ in
-                        self.write(MenuBarLayoutEditorMutations.append(token, to: self.layout))
-                        return .handled
-                    }
                     .draggable(MenuBarLayoutDragItem.palette(token))
                     .accessibilityLabel(token.editorAccessibilityLabel)
                     .accessibilityHint(L("menu_bar_layout_palette_hint"))
@@ -519,10 +511,6 @@ struct MenuBarLayoutEditor: View {
                     }
                     .buttonStyle(.plain)
                     .focusable()
-                    .onKeyPress(keys: [.space, .return], phases: [.down]) { _ in
-                        self.write(MenuBarLayoutEditorMutations.addLineBreak(to: self.layout))
-                        return .handled
-                    }
                     .draggable(MenuBarLayoutDragItem.lineBreak)
                     .disabled(self.layout.lines.count == 2)
                     .accessibilityLabel(L("menu_bar_layout_token_line_break"))
@@ -620,8 +608,8 @@ private struct MenuBarLayoutChipLabel: View {
 private struct MenuBarLayoutPreview: View {
     let layout: MenuBarLayout
     let provider: UsageProvider?
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
 
     private let renderer = MenuBarLayoutRenderer()
 

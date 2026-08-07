@@ -462,7 +462,7 @@ public enum CodexLaunchPreflight {
         } else {
             appBundlePath = resolvedAppBundlePath
         }
-        let appBundlePaths = [sourceAppBundlePath, appBundlePath].compactMap(\.self)
+        let appBundlePaths = [sourceAppBundlePath, appBundlePath].compactMap { $0 }
         let pathsToCheck = [path, realPath] + appBundlePaths + self
             .nativeCodexExecutableCandidates(
                 for: realPath,

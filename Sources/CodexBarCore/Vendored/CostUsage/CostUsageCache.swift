@@ -719,12 +719,12 @@ enum CostUsageCacheIO {
             usage.codexPrioritySurchargeNanos,
             usage.codexStandardCostNanos,
             usage.codexPriorityCostNanos,
-        ].compactMap(\.self) {
+        ].compactMap { $0 } {
             for (day, values) in map {
                 bytes += day.count + 32 + values.count * 72
             }
         }
-        for map in [usage.codexStandardTokens, usage.codexPriorityTokens].compactMap(\.self) {
+        for map in [usage.codexStandardTokens, usage.codexPriorityTokens].compactMap { $0 } {
             for (day, values) in map {
                 bytes += day.count + 32 + values.count * 40
             }

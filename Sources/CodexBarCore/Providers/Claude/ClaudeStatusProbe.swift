@@ -594,24 +594,27 @@ extension ClaudeStatusProbe {
             #"(?i)Account:\s+(\S+)"#,
             #"(?i)Email:\s+(\S+)"#,
         ]
-        let email = emailPatterns
+        let usageEmail = emailPatterns
             .compactMap { self.extractFirst(pattern: $0, text: usageText) }
             .first
-            ?? emailPatterns
+        let statusEmail = emailPatterns
             .compactMap { self.extractFirst(pattern: $0, text: statusText ?? "") }
             .first
-            ?? looseEmailPatterns
+        let looseUsageEmail = looseEmailPatterns
             .compactMap { self.extractFirst(pattern: $0, text: usageText) }
             .first
-            ?? looseEmailPatterns
+        let looseStatusEmail = looseEmailPatterns
             .compactMap { self.extractFirst(pattern: $0, text: statusText ?? "") }
             .first
-            ?? self.extractFirst(
-                pattern: #"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"#,
-                text: usageText)
-            ?? self.extractFirst(
-                pattern: #"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"#,
-                text: statusText ?? "")
+        let fallbackEmailPattern = #"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"#
+        let fallbackUsageEmail = self.extractFirst(pattern: fallbackEmailPattern, text: usageText)
+        let fallbackStatusEmail = self.extractFirst(pattern: fallbackEmailPattern, text: statusText ?? "")
+        let email = usageEmail
+            ?? statusEmail
+            ?? looseUsageEmail
+            ?? looseStatusEmail
+            ?? fallbackUsageEmail
+            ?? fallbackStatusEmail
         let orgPatterns = [
             #"(?i)Org:\s*(.+)"#,
             #"(?i)Organization:\s*(.+)"#,
@@ -622,7 +625,7 @@ extension ClaudeStatusProbe {
             ?? orgPatterns
             .compactMap { self.extractFirst(pattern: $0, text: statusText ?? "") }
             .first
-        let org: String? = {
+        let org: String? = { () -> String? in
             guard let orgText = orgRaw?.trimmingCharacters(in: .whitespacesAndNewlines), !orgText.isEmpty else {
                 return nil
             }

@@ -107,9 +107,9 @@ extension StatusItemController {
             tokenUsage?.monthLine,
             tokenUsage?.meteredLine,
         ]
-            .compactMap(\.self)
+            .compactMap { $0 }
             + (tokenUsage?.comparisonLines ?? [])
-            + [tokenUsage?.hintLine, tokenUsage?.errorLine].compactMap(\.self)
+            + [tokenUsage?.hintLine, tokenUsage?.errorLine].compactMap { $0 }
         return lines.filter { !$0.isEmpty }
     }
 
@@ -124,14 +124,14 @@ extension StatusItemController {
             tokenUsage?.monthLine,
             tokenUsage?.meteredLine,
         ]
-            .compactMap(\.self)
+            .compactMap { $0 }
             + (tokenUsage?.comparisonLines ?? [])
-            + [provider == .codex ? tokenUsage?.hintLine : nil].compactMap(\.self)
-            + [tokenUsage?.errorLine].compactMap(\.self))
+            + [provider == .codex ? tokenUsage?.hintLine : nil].compactMap { $0 }
+            + [tokenUsage?.errorLine].compactMap { $0 })
             .filter { !$0.isEmpty }
         guard primaryLines.isEmpty else { return primaryLines }
         return [tokenUsage?.hintLine]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .filter { !$0.isEmpty }
     }
 

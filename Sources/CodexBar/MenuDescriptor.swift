@@ -399,7 +399,7 @@ struct MenuDescriptor {
                 }
             for section in details {
                 for row in section.rows {
-                    let value = [row.value, row.secondaryValue].compactMap(\.self).joined(separator: " · ")
+                    let value = [row.value, row.secondaryValue].compactMap { $0 }.joined(separator: " · ")
                     entries.append(.text("\(row.label): \(value)", .secondary))
                 }
             }

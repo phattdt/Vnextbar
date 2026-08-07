@@ -15,11 +15,11 @@ struct UsageProgressBar: View {
     private static let paceStripeCount = 3
     private static let stripePunchOpacity = 0.9
 
-    private nonisolated static var warningMarkerPunchWidth: CGFloat {
+    private static var warningMarkerPunchWidth: CGFloat {
         5
     }
 
-    private nonisolated static var warningMarkerStripeWidth: CGFloat {
+    private static var warningMarkerStripeWidth: CGFloat {
         1
     }
 

@@ -29,7 +29,7 @@ struct KeychainCookieHeaderStore: CookieHeaderStoring {
     private let promptKind: KeychainPromptContext.Kind
 
     // Cache to reduce keychain access frequency
-    private nonisolated(unsafe) static var cache: [String: CachedValue] = [:]
+    private static var cache: [String: CachedValue] = [:]
     private static let cacheLock = NSLock()
     private static let cacheTTL: TimeInterval = 1800 // 30 minutes
 

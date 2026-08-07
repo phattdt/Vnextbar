@@ -1532,8 +1532,12 @@ public struct CursorStatusProbe: Sendable {
         cookieHeader: String,
         deadline: Date?) async throws -> (CursorUsageResponse, String)
     {
-        let url = self.baseURL.appendingPathComponent("/api/usage")
-            .appending(queryItems: [URLQueryItem(name: "user", value: userId)])
+        let endpoint = self.baseURL.appendingPathComponent("/api/usage")
+        var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "user", value: userId)]
+        guard let url = components?.url else {
+            throw CursorStatusProbeError.networkError("Failed to construct usage URL")
+        }
         var request = URLRequest(url: url)
         request.timeoutInterval = try self.requestTimeout(deadline: deadline)
         request.setValue("application/json", forHTTPHeaderField: "Accept")

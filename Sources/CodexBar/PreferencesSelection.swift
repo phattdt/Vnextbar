@@ -1,6 +1,6 @@
 import CodexBarCore
+import Combine
 import Foundation
-import Observation
 
 extension SettingsPane {
     /// Stable token used to remember the selected pane across launches.
@@ -9,6 +9,7 @@ extension SettingsPane {
         case .general: "general"
         case .iCloudSync: "iCloudSync"
         case .usageSpend: "usageSpend"
+        case .pets: "pets"
         case .notifications: "notifications"
         case .menuBar: "menuBar"
         case .menu: "menu"
@@ -26,6 +27,7 @@ extension SettingsPane {
         case "general": self = .general
         case "iCloudSync": self = .iCloudSync
         case "usageSpend": self = .usageSpend
+        case "pets": self = .pets
         case "notifications": self = .notifications
         case "menuBar": self = .menuBar
         // Pre-0.41.1 releases persisted the retired Display pane; its contents moved to Menu Bar.
@@ -51,13 +53,12 @@ extension SettingsPane {
 }
 
 @MainActor
-@Observable
-final class PreferencesSelection {
+final class PreferencesSelection: ObservableObject {
     static let paneDefaultsKey = "settingsSelectedPane"
 
     private let userDefaults: UserDefaults
 
-    var pane: SettingsPane {
+    @Published var pane: SettingsPane {
         didSet {
             self.userDefaults.set(self.pane.persistenceToken, forKey: Self.paneDefaultsKey)
         }

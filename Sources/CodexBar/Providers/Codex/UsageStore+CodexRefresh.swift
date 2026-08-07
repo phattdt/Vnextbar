@@ -3,9 +3,9 @@ import Foundation
 
 @MainActor
 extension UsageStore {
-    nonisolated static let codexSnapshotWaitTimeoutSeconds: TimeInterval = 6
-    nonisolated static let codexRefreshStartGraceSeconds: TimeInterval = 0.25
-    nonisolated static let codexSnapshotPollIntervalNanoseconds: UInt64 = 100_000_000
+    static let codexSnapshotWaitTimeoutSeconds: TimeInterval = 6
+    static let codexRefreshStartGraceSeconds: TimeInterval = 0.25
+    static let codexSnapshotPollIntervalNanoseconds: UInt64 = 100_000_000
 
     func codexCreditsFetcher() -> UsageFetcher {
         // Credits are remote Codex account state, so they need the same managed-home routing as the

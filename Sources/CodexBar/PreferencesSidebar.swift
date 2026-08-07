@@ -5,8 +5,8 @@ import SwiftUI
 /// System Settings-style sidebar: fixed app panes on top, one row per provider below.
 @MainActor
 struct SettingsSidebarView: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
     @Binding var selection: SettingsPane
     @State private var searchText = ""
 
@@ -32,6 +32,7 @@ struct SettingsSidebarView: View {
 
     private var appPanesSection: some View {
         Section {
+            SettingsSidebarPaneRow(pane: .pets, systemImage: "pawprint.fill", color: .purple)
             SettingsSidebarPaneRow(pane: .general, systemImage: "gearshape.fill", color: .gray)
             SettingsSidebarPaneRow(pane: .iCloudSync, systemImage: "icloud.fill", color: .blue)
             SettingsSidebarPaneRow(pane: .usageSpend, systemImage: "chart.bar.fill", color: .green)
@@ -170,7 +171,7 @@ private struct SettingsSidebarAboutRow: View {
 @MainActor
 private struct SettingsSidebarProviderRow: View {
     let provider: UsageProvider
-    @Bindable var store: UsageStore
+    @ObservedObject var store: UsageStore
     @Binding var isEnabled: Bool
 
     var body: some View {

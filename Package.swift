@@ -1,14 +1,6 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 5.9
 import Foundation
 import PackageDescription
-
-let sweetCookieKitPath = "../SweetCookieKit"
-let useLocalSweetCookieKit =
-    ProcessInfo.processInfo.environment["CODEXBAR_USE_LOCAL_SWEETCOOKIEKIT"] == "1"
-let sweetCookieKitDependency: Package.Dependency =
-    useLocalSweetCookieKit && FileManager.default.fileExists(atPath: sweetCookieKitPath)
-    ? .package(path: sweetCookieKitPath)
-    : .package(url: "https://github.com/steipete/SweetCookieKit", from: "0.5.2")
 
 let sqlite3LibDir = ProcessInfo.processInfo.environment["CODEXBAR_SQLITE3_LIB_DIR"]?
     .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -22,7 +14,7 @@ let package = Package(
     name: "CodexBar",
     defaultLocalization: "en",
     platforms: [
-        .macOS(.v14),
+        .macOS(.v13),
     ],
     products: {
         var products: [Product] = [
@@ -45,12 +37,12 @@ let package = Package(
     }(),
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.9.3"),
-        .package(url: "https://github.com/steipete/Commander", from: "0.2.1"),
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
-        .package(url: "https://github.com/apple/swift-log", from: "1.13.2"),
-        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", from: "2.4.0"),
-        .package(url: "https://github.com/zats/Vortex", revision: "ef5392088d4aeb255c4eee83157dbdafcd31bf07"),
-        sweetCookieKitDependency,
+        .package(path: "Vendor/Commander"),
+        .package(path: "Vendor/KeyboardShortcuts"),
+        .package(path: "Vendor/SweetCookieKit"),
+        .package(path: "Vendor/Vortex"),
+        .package(url: "https://github.com/apple/swift-crypto.git", exact: "3.0.0"),
+        .package(url: "https://github.com/apple/swift-log", exact: "1.5.4"),
     ],
     targets: {
         var targets: [Target] = [
@@ -73,7 +65,7 @@ let package = Package(
                     .process("Resources"),
                 ],
                 swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
+                    .enableUpcomingFeature("BareSlashRegexLiterals"),
                 ],
                 linkerSettings: sqlite3LinkerSettings + [
                     .linkedFramework("JavaScriptCore", .when(platforms: [.macOS])),
@@ -86,9 +78,7 @@ let package = Package(
                     .product(name: "Crypto", package: "swift-crypto"),
                 ],
                 path: "Sources/CodexBarCLI",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ],
+                swiftSettings: [],
                 linkerSettings: sqlite3LinkerSettings),
             // Sole owner of the adaptive refresh decision table. Package-internal so the app and
             // offline replay tool share behavior without publishing another library product.
@@ -96,9 +86,7 @@ let package = Package(
                 name: "AdaptiveRefreshCore",
                 dependencies: [],
                 path: "Sources/AdaptiveRefreshCore",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
             // Offline adaptive-refresh replay harness: pure Foundation,
             // no CodexBar/CodexBarCore dependency, so it builds anywhere CodexBarCore does.
             .target(
@@ -106,22 +94,17 @@ let package = Package(
                 dependencies: ["AdaptiveRefreshCore"],
                 path: "Sources/AdaptiveReplayKit",
                 exclude: ["README.md"],
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
             .executableTarget(
                 name: "AdaptiveReplayCLI",
                 dependencies: ["AdaptiveReplayKit"],
                 path: "Sources/AdaptiveReplayCLI",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
             .testTarget(
                 name: "AdaptiveReplayCLITests",
                 dependencies: ["AdaptiveReplayCLI", "AdaptiveReplayKit"],
                 path: "Tests/AdaptiveReplayCLITests",
                 swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
                     .enableExperimentalFeature("SwiftTesting"),
                 ]),
             .testTarget(
@@ -129,7 +112,6 @@ let package = Package(
                 dependencies: ["AdaptiveRefreshCore", "AdaptiveReplayKit"],
                 path: "Tests/AdaptiveReplayKitTests",
                 swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
                     .enableExperimentalFeature("SwiftTesting"),
                 ]),
             .testTarget(
@@ -141,7 +123,6 @@ let package = Package(
                 ],
                 path: "TestsLinux",
                 swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
                     .enableExperimentalFeature("SwiftTesting"),
                 ]),
         ]
@@ -152,9 +133,7 @@ let package = Package(
                 name: "CodexBarClaudeWatchdog",
                 dependencies: [],
                 path: "Sources/CodexBarClaudeWatchdog",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
             .executableTarget(
                 name: "CodexBar",
                 dependencies: [
@@ -169,24 +148,18 @@ let package = Package(
                     .process("Resources"),
                 ],
                 swiftSettings: [
-                    // Opt into Swift 6 strict concurrency (approachable migration path).
-                    .enableUpcomingFeature("StrictConcurrency"),
                     .define("ENABLE_SPARKLE"),
                 ]),
             .executableTarget(
                 name: "CodexBarWidget",
                 dependencies: ["CodexBarCore"],
                 path: "Sources/CodexBarWidget",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
             .executableTarget(
                 name: "CodexBarClaudeWebProbe",
                 dependencies: ["CodexBarCore"],
                 path: "Sources/CodexBarClaudeWebProbe",
-                swiftSettings: [
-                    .enableUpcomingFeature("StrictConcurrency"),
-                ]),
+                swiftSettings: []),
         ])
 
         targets.append(.testTarget(
@@ -198,7 +171,6 @@ let package = Package(
                 .copy("CodexBarTests/Fixtures"),
             ],
             swiftSettings: [
-                .enableUpcomingFeature("StrictConcurrency"),
                 .enableExperimentalFeature("SwiftTesting"),
             ]))
         #endif

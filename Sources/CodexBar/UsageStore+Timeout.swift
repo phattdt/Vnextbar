@@ -1,7 +1,7 @@
 import Foundation
 
 extension UsageStore {
-    private nonisolated static let probeTimeoutQueue = DispatchQueue(
+    private static let probeTimeoutQueue = DispatchQueue(
         label: "com.steipete.codexbar.probe-timeouts",
         qos: .userInitiated)
 

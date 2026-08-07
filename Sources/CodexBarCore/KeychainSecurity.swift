@@ -9,7 +9,7 @@ enum KeychainTestSafety {
     /// PTY helpers) inherit the decision — name-based self-detection cannot cover
     /// arbitrary child process names — and turn off legacy-keychain interaction
     /// process-wide so no code path can raise the login-keychain ACL dialog.
-    private nonisolated(unsafe) static var didApplyBlockedProcessSideEffects = false
+    private static var didApplyBlockedProcessSideEffects = false
     private static let blockedProcessSideEffectsLock = NSLock()
 
     private static func applyBlockedProcessSideEffectsOnce() {

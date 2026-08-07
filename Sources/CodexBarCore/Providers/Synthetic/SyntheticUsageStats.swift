@@ -173,7 +173,7 @@ enum SyntheticUsageParser {
 
         if let slots = self.prioritizedQuotaSlots(from: root) {
             let slotted: [SyntheticQuotaEntry?] = slots.map { $0.flatMap(self.parseQuota) }
-            let flat = slotted.compactMap(\.self)
+            let flat = slotted.compactMap { $0 }
             guard !flat.isEmpty else {
                 throw SyntheticUsageError.parseFailed("Missing quota data.")
             }

@@ -28,15 +28,15 @@ public enum ProviderVersionDetector {
 
     static let claudeVersionCacheTTL: TimeInterval = 30 * 60
     private static let lock = NSLock()
-    private nonisolated(unsafe) static var claudeVersionCache: ClaudeVersionCacheEntry?
-    private nonisolated(unsafe) static var claudePendingDetections: [ClaudeExecutableFingerprint: PendingDetection] =
+    private static var claudeVersionCache: ClaudeVersionCacheEntry?
+    private static var claudePendingDetections: [ClaudeExecutableFingerprint: PendingDetection] =
         [:]
 
     #if DEBUG
-    public nonisolated(unsafe) static var whichHook: ((String) -> String?)?
-    public nonisolated(unsafe) static var attributesHook: ((String) -> [FileAttributeKey: Any]?)?
-    public nonisolated(unsafe) static var runClaudeVersionHook: ((String) throws -> TTYCommandRunner.Result?)?
-    public nonisolated(unsafe) static var nowHook: (() -> Date)?
+    public static var whichHook: ((String) -> String?)?
+    public static var attributesHook: ((String) -> [FileAttributeKey: Any]?)?
+    public static var runClaudeVersionHook: ((String) throws -> TTYCommandRunner.Result?)?
+    public static var nowHook: (() -> Date)?
 
     public static func resetHooksAndCache() {
         self.lock.lock()

@@ -44,7 +44,6 @@ extension UsageStore {
     /// Status feeds decode off the main actor: the Google Workspace incidents payload alone
     /// can be hundreds of kilobytes and cost 150-340ms to decode (#1399), and these helpers
     /// touch no store state.
-    @concurrent
     nonisolated static func fetchStatus(
         from baseURL: URL,
         transport: any ProviderHTTPTransport = ProviderHTTPClient.shared)
@@ -92,7 +91,6 @@ extension UsageStore {
     /// statuspage.io pages (Claude, Cursor, GitHub) expose a flat `api/v2` feed, which we fall
     /// back to. `components.json` is used for the flat list because `summary.json` omits unlisted
     /// components such as "FedRAMP".
-    @concurrent
     nonisolated static func fetchStatusSummary(
         from baseURL: URL,
         transport: any ProviderHTTPTransport = ProviderHTTPClient.shared)
@@ -350,7 +348,6 @@ extension UsageStore {
         return name
     }
 
-    @concurrent
     nonisolated static func fetchWorkspaceStatus(
         productID: String,
         transport: any ProviderHTTPTransport = ProviderHTTPClient.shared,

@@ -1093,7 +1093,7 @@ enum MiniMaxUsageParser {
             self.extractFirst(pattern: #"(?i)"packageName"\s*:\s*"([^"]+)""#, text: html),
             self.extractFirst(pattern: #"(?i)Coding\s*Plan\s*([A-Za-z0-9][A-Za-z0-9\s._-]{0,32})"#, text: text),
         ]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .map {
                 UsageFormatter.cleanPlanName($0)
                     .replacingOccurrences(

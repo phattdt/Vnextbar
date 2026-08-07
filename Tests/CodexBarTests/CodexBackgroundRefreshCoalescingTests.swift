@@ -873,7 +873,7 @@ extension CodexBackgroundRefreshCoalescingTests {
             let tasks = [
                 store.forcedRefreshEnrichmentTask,
                 store.pendingForcedRefreshEnrichmentTask,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             store.cancelForcedRefreshEnrichment()
             for task in tasks {
                 await task.value
@@ -988,7 +988,7 @@ extension CodexBackgroundRefreshCoalescingTests {
             let tasks = [
                 store.forcedRefreshEnrichmentTask,
                 store.pendingForcedRefreshEnrichmentTask,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             store.cancelForcedRefreshEnrichment()
             for task in tasks {
                 await task.value
@@ -1012,7 +1012,7 @@ extension CodexBackgroundRefreshCoalescingTests {
             let tasks = [
                 store.forcedRefreshEnrichmentTask,
                 store.pendingForcedRefreshEnrichmentTask,
-            ].compactMap(\.self)
+            ].compactMap { $0 }
             store.cancelForcedRefreshEnrichment()
             for task in tasks {
                 await task.value
@@ -1187,7 +1187,7 @@ extension CodexBackgroundRefreshCoalescingTests {
         let tasks = [
             store.forcedRefreshEnrichmentTask,
             store.pendingForcedRefreshEnrichmentTask,
-        ].compactMap(\.self)
+        ].compactMap { $0 }
         store.cancelForcedRefreshEnrichment()
         for task in tasks {
             await task.value
@@ -1217,7 +1217,7 @@ extension CodexBackgroundRefreshCoalescingTests {
         let dashboardTasks = [
             store.openAIDashboardBackgroundRefreshTask,
             store.openAIDashboardRefreshTask,
-        ].compactMap(\.self)
+        ].compactMap { $0 }
         tasks.forEach { $0.cancel() }
         store.invalidateOpenAIDashboardRefreshTask()
         await blocker.cancelAll()

@@ -242,13 +242,11 @@ public struct ElevenLabsUsageFetcher: Sendable {
     }
 
     private static func subscriptionURL(baseURL: URL) -> URL {
-        var url = baseURL
-        let pathComponents = url.path.split(separator: "/")
+        let pathComponents = baseURL.path.split(separator: "/")
         if pathComponents.last == "v1" {
-            url.append(path: "user/subscription")
+            return baseURL.appendingPathComponent("user/subscription")
         } else {
-            url.append(path: "v1/user/subscription")
+            return baseURL.appendingPathComponent("v1/user/subscription")
         }
-        return url
     }
 }

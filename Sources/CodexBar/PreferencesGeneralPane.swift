@@ -115,7 +115,7 @@ enum PreferredCurrencyOption: String, CaseIterable, Identifiable {
 
 @MainActor
 struct GeneralPane: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Form {
@@ -139,7 +139,7 @@ struct GeneralPane: View {
                     optionLabel: { rawValue in
                         Text(verbatim: PreferredCurrencyOption(rawValue: rawValue)?.label ?? rawValue)
                     })
-                    .onChange(of: self.settings.preferredCurrencyCode) { _, newValue in
+                    .onChange(of: self.settings.preferredCurrencyCode) { newValue in
                         guard CurrencyExchange.requiresLiveRates(preferredCurrencyCode: newValue) else { return }
                         Task {
                             await CurrencyExchange.shared.fetchLatestRatesIfNeeded(

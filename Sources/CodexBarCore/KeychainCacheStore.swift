@@ -80,9 +80,9 @@ public enum KeychainCacheStore {
         let account: String
     }
 
-    private nonisolated(unsafe) static var testStore: [TestStoreKey: Data]?
-    private nonisolated(unsafe) static var implicitTestStore: [TestStoreKey: Data] = [:]
-    private nonisolated(unsafe) static var testStoreRefCount = 0
+    private static var testStore: [TestStoreKey: Data]?
+    private static var implicitTestStore: [TestStoreKey: Data] = [:]
+    private static var testStoreRefCount = 0
 
     public static func load<Entry: Codable>(
         key: Key,
@@ -355,7 +355,6 @@ public enum KeychainCacheStore {
 
     public static func withServiceOverrideForTesting<T>(
         _ service: String?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$serviceOverride.withValue(service) {
@@ -381,7 +380,6 @@ public enum KeychainCacheStore {
     }
 
     static func withImplicitTestStoreForTesting<T>(
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$forceImplicitTestStore.withValue(true) {
@@ -574,7 +572,6 @@ public enum KeychainCacheStore {
 
     static func withDisabledAccessMemoryStoreForTesting<T>(
         _ enabled: Bool,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$disabledAccessMemoryStoreEnabledForTesting.withValue(enabled) {
@@ -595,7 +592,7 @@ public enum KeychainCacheStore {
     }
 
     private static let disabledAccessMemoryLock = NSLock()
-    private nonisolated(unsafe) static var disabledAccessMemoryStore: [TestStoreKey: Data] = [:]
+    private static var disabledAccessMemoryStore: [TestStoreKey: Data] = [:]
 
     private static var prefersDisabledAccessMemoryStoreOverTestStore: Bool {
         #if DEBUG
@@ -739,7 +736,7 @@ public enum KeychainCacheStore {
         return (status, access)
     }
 
-    private nonisolated(unsafe) static let securityFrameworkHandle: UnsafeMutableRawPointer? = {
+    private static let securityFrameworkHandle: UnsafeMutableRawPointer? = {
         let securityPath = "/System/Library/Frameworks/Security.framework/Security"
         return dlopen(securityPath, RTLD_NOW)
     }()

@@ -1,5 +1,5 @@
 import CodexBarCore
-import Observation
+import Combine
 
 struct MenuCardLiveSubtitle {
     let text: String
@@ -8,8 +8,7 @@ struct MenuCardLiveSubtitle {
 
 /// Updates values in an already-hosted card without rebuilding its tracked NSMenu.
 @MainActor
-@Observable
-final class MenuCardRefreshMonitor {
+final class MenuCardRefreshMonitor: ObservableObject {
     typealias ModelResolver = @MainActor (UsageProvider) -> UsageMenuCardView.Model?
     typealias ProviderRefreshStateResolver = @MainActor (UsageProvider) -> Bool
 
@@ -17,11 +16,11 @@ final class MenuCardRefreshMonitor {
     private let isProviderRefreshActive: ProviderRefreshStateResolver
     /// Set while an all-providers refresh is running; individual cards freeze only while their
     /// provider has active refresh work.
-    private var globalManualRefreshInFlight = false
+    @Published private var globalManualRefreshInFlight = false
     /// Providers with an individual manual refresh in flight. Concurrent entries are allowed so
     /// refreshing one provider does not stall or unfreeze another.
-    private var manualRefreshProviders: Set<ProviderInstanceID> = []
-    private var frozenManualRefreshModels: [ProviderInstanceID: UsageMenuCardView.Model] = [:]
+    @Published private var manualRefreshProviders: Set<ProviderInstanceID> = []
+    @Published private var frozenManualRefreshModels: [ProviderInstanceID: UsageMenuCardView.Model] = [:]
 
     /// True while any manual refresh (global or per-provider) is running.
     var isManualRefreshInFlight: Bool {

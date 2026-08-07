@@ -462,7 +462,10 @@ public final class AugmentSessionKeepalive {
     }
 
     private func log(_ message: String) {
-        let timestamp = Date().formatted(date: .omitted, time: .standard)
+        let timestamp = FoundationFormattingCompatibility.date(
+            Date(),
+            dateStyle: .none,
+            timeStyle: .medium)
         let fullMessage = "[\(timestamp)] [AugmentKeepalive] \(message)"
         self.logger?(fullMessage)
         Self.log.debug(fullMessage)

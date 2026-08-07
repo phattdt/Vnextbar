@@ -88,7 +88,7 @@ public struct ZenMuxUsageSnapshot: Sendable, Equatable {
         let status = self.accountStatus.trimmingCharacters(in: .whitespacesAndNewlines)
         let loginMethod = status.lowercased() == "healthy" || status.isEmpty
             ? Self.planLabel(plan)
-            : [Self.planLabel(plan), status.capitalized].compactMap(\.self).joined(separator: " · ")
+            : [Self.planLabel(plan), status.capitalized].compactMap { $0 }.joined(separator: " · ")
 
         return UsageSnapshot(
             primary: self.fiveHour.rateWindow(windowMinutes: 5 * 60),

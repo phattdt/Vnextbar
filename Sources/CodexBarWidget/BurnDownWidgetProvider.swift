@@ -143,7 +143,7 @@ struct BurnDownState {
 
     private func window(minutes: Int) -> RateWindow? {
         [self.entry.primary, self.entry.secondary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.windowMinutes == minutes }
     }
 }
@@ -160,7 +160,7 @@ enum BurnDownRefreshSchedule {
         let fallback = now.addingTimeInterval(self.maximumInterval)
         guard let entry = snapshot.entries.first(where: { $0.provider == provider.instanceID }) else { return fallback }
         let nextReset = [entry.primary?.resetsAt, entry.secondary?.resetsAt]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .filter { $0 > now }
             .min()?
             .addingTimeInterval(1)

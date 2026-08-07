@@ -2,8 +2,8 @@ import CodexBarCore
 import Foundation
 
 extension UsageStore {
-    nonisolated static let claudeActiveAccountIdentityDefaultsKey = "ClaudeActiveAccountIdentityHashV2"
-    private nonisolated static let claudeActiveAccountIdentityProfileKeySeparator = ".profile."
+    static let claudeActiveAccountIdentityDefaultsKey = "ClaudeActiveAccountIdentityHashV2"
+    private static let claudeActiveAccountIdentityProfileKeySeparator = ".profile."
 
     struct ClaudeActiveAccountIdentityReconciliation {
         static let unchanged = Self(
@@ -68,7 +68,7 @@ extension UsageStore {
         environment: [String: String]) -> ClaudeActiveAccountIdentityReconciliation
     {
         guard shouldTrack else { return .unchanged }
-        let observedIdentities = [beforeFetch, afterFetch].compactMap(\.self)
+        let observedIdentities = [beforeFetch, afterFetch].compactMap { $0 }
         guard !observedIdentities.isEmpty else { return .unchanged }
         let defaults = self.settings.userDefaults
         let persistedIdentity = Self.persistedClaudeActiveAccountIdentity(

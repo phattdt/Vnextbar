@@ -490,7 +490,7 @@ extension UsageStore {
                 .map(\.window) ?? []
         } else {
             [snapshot.primary, snapshot.secondary, snapshot.tertiary]
-                .compactMap(\.self)
+                .compactMap { $0 }
                 .filter {
                     // Legacy Antigravity family lanes historically drive session notifications.
                     $0.windowMinutes == windowMinutes

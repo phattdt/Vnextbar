@@ -215,7 +215,7 @@ enum MenuBarMetricWindowResolver {
         tertiary: RateWindow?)
         -> RateWindow?
     {
-        let windows = [primary, secondary, tertiary].compactMap(\.self)
+        let windows = [primary, secondary, tertiary].compactMap { $0 }
         guard !windows.isEmpty else { return nil }
         return windows.max(by: { $0.usedPercent < $1.usedPercent })
     }
@@ -227,7 +227,7 @@ enum MenuBarMetricWindowResolver {
         -> RateWindow?
     {
         [primary, secondary, tertiary]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .first { $0.usedPercent >= 100 }
     }
 

@@ -259,7 +259,7 @@ extension ZaiUsageSnapshot {
         let secondary = [
             limit.usage.map { "\($0) limit" },
             limit.remaining.map { "\($0) remaining" },
-        ].compactMap(\.self).joined(separator: " · ")
+        ].compactMap { $0 }.joined(separator: " · ")
         return .makeRow(
             label: label,
             value: Self.percentString(limit.usedPercent),
@@ -269,7 +269,7 @@ extension ZaiUsageSnapshot {
     private static func modelUsageSection(title: String, data: ZaiModelUsageData) -> ProviderDetailSection {
         var totals: [(name: String, tokens: Int)] = []
         for item in data.modelDataList {
-            let tokens = item.tokensUsage.compactMap(\.self).filter { $0 > 0 }.reduce(0, +)
+            let tokens = item.tokensUsage.compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
             if tokens > 0 {
                 totals.append((item.modelName ?? "Unknown", tokens))
             }
@@ -355,7 +355,7 @@ private struct ZaiQuotaLimitData: Decodable {
             container.decodeIfPresent(String.self, forKey: .planType),
             container.decodeIfPresent(String.self, forKey: .packageName),
             container.decodeIfPresent(String.self, forKey: .level),
-        ].compactMap(\.self).first
+        ].compactMap { $0 }.first
         let trimmed = rawPlan?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.planName = (trimmed?.isEmpty ?? true) ? nil : trimmed
     }

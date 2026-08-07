@@ -388,7 +388,7 @@ struct QoderWebFetchStrategy: ProviderFetchStrategy {
         guard sawRequestLine else { return nil }
         let hostHeaderSites = self.hostHeaderSites(rawHeader)
         guard hostHeaderSites.allSatisfy({ $0 != nil }) else { return .invalid }
-        let concreteHostSites = hostHeaderSites.compactMap(\.self)
+        let concreteHostSites = hostHeaderSites.compactMap { $0 }
         guard concreteHostSites.dropFirst().allSatisfy({ $0 == concreteHostSites.first }) else {
             return .invalid
         }
@@ -804,7 +804,8 @@ struct QoderWebFetchStrategy: ProviderFetchStrategy {
             .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
         let lowercased = trimmed.lowercased()
         guard lowercased.hasPrefix("https://") || lowercased.hasPrefix("http://") else { return nil }
-        return URL(string: trimmed)?.host(percentEncoded: false)?.lowercased()
+        guard let url = URL(string: trimmed) else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.host?.lowercased()
     }
 
     private static func site(forURLText text: String) -> QoderWebSite? {

@@ -3,8 +3,8 @@ import SwiftUI
 
 @MainActor
 struct MenuPane: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
 
     var body: some View {
         Form {
@@ -106,8 +106,8 @@ struct MenuPane: View {
 /// Cost summary settings grouped-form section, including per-provider fetch status in the footer.
 @MainActor
 struct CostSummarySettingsSection: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var store: UsageStore
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var store: UsageStore
 
     var body: some View {
         Section {
@@ -202,7 +202,7 @@ struct CostSummarySettingsSection: View {
 
 @MainActor
 struct CostHistoryDaysEditor: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     static func title(days: Int) -> String {
         String(format: L("cost_history_days_title"), days)

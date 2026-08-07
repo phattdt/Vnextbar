@@ -174,7 +174,7 @@ public struct WayfinderUsageSnapshot: Codable, Sendable, Equatable {
             self.routedSummary.map { .makeRow(label: "Routed", value: $0) },
             self.savedSummary.map { .makeRow(label: "Saved", value: $0) },
             self.avgDecisionSummary.map { .makeRow(label: "Avg decision", value: $0) },
-        ].compactMap(\.self)
+        ].compactMap { $0 }
         // No rate window and no providerCost: the gateway has no quota semantics, and
         // sub-cent realized spend would render as a meaningless cost meter. Savings are
         // surfaced through the dedicated Wayfinder lines instead.

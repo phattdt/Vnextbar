@@ -3,8 +3,8 @@ import SwiftUI
 
 @MainActor
 struct ICloudSyncPane: View {
-    @Bindable var settings: SettingsStore
-    @Bindable var state: CloudSyncState
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var state: CloudSyncState
     private static let securityFootnote =
         "Secrets use iCloud end-to-end encryption via encryptedValues. " +
         "Hooks and machine-local paths never sync."

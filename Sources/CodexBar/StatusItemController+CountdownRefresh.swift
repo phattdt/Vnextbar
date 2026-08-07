@@ -2,7 +2,7 @@ import CodexBarCore
 import Foundation
 
 extension StatusItemController {
-    private nonisolated static let menuBarCountdownRefreshEpsilon: TimeInterval = 0.05
+    private static let menuBarCountdownRefreshEpsilon: TimeInterval = 0.05
 
     func scheduleMenuBarCountdownRefreshIfNeeded(now: Date = .init()) {
         self.menuBarCountdownRefreshTask?.cancel()

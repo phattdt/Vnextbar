@@ -3,7 +3,7 @@ import SwiftUI
 
 @MainActor
 struct HooksPane: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Form {
@@ -152,12 +152,12 @@ private struct HookRuleRow: View {
             }
         }
         .padding(.vertical, 4)
-        .onChange(of: self.argumentRows.map(\.value)) { _, arguments in
+        .onChange(of: self.argumentRows.map(\.value)) { arguments in
             if self.rule.arguments != arguments {
                 self.rule.arguments = arguments
             }
         }
-        .onChange(of: self.rule.arguments) { _, arguments in
+        .onChange(of: self.rule.arguments) { arguments in
             if self.argumentRows.map(\.value) != arguments {
                 self.argumentRows = arguments.map(ArgumentRow.init(value:))
             }

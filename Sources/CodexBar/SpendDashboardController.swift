@@ -1,7 +1,7 @@
 import CodexBarCore
+import Combine
 import CryptoKit
 import Foundation
-import Observation
 
 struct SpendDashboardConfiguration: Equatable, Sendable {
     let costUsageEnabled: Bool
@@ -674,8 +674,7 @@ private struct SpendDashboardSnapshotRevisionEncoder {
 }
 
 @MainActor
-@Observable
-final class SpendDashboardController {
+final class SpendDashboardController: ObservableObject {
     typealias RequestBuilder = @MainActor @Sendable (SpendDashboardRequestBuildMode) async
         -> SpendDashboardLoadRequest
     typealias Loader = @Sendable (SpendDashboardLoadRequest) async -> SpendDashboardLoadResult
@@ -767,12 +766,12 @@ final class SpendDashboardController {
         }
     }
 
-    private(set) var model = SpendDashboardModel(requestedDays: 30, groups: [])
-    private(set) var isRefreshing = false
-    private(set) var failedSourceCount = 0
-    private(set) var generation: UInt64 = 0
-    private(set) var configuration: SpendDashboardConfiguration?
-    private(set) var selectedDays: Int
+    @Published private(set) var model = SpendDashboardModel(requestedDays: 30, groups: [])
+    @Published private(set) var isRefreshing = false
+    @Published private(set) var failedSourceCount = 0
+    @Published private(set) var generation: UInt64 = 0
+    @Published private(set) var configuration: SpendDashboardConfiguration?
+    @Published private(set) var selectedDays: Int
 
     private static let daysDefaultsKey = "settingsSpendDashboardDays"
     private let userDefaults: UserDefaults

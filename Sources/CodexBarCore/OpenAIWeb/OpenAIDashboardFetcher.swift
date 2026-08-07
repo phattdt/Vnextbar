@@ -20,8 +20,8 @@ public struct OpenAIDashboardFetcher {
     }
 
     private let usageURL = URL(string: "https://chatgpt.com/codex/cloud/settings/analytics#usage")!
-    private nonisolated static let dashboardAcceptLanguage = "en-US,en;q=0.9"
-    private nonisolated static let dashboardUsageAPIURL = URL(string: "https://chatgpt.com/backend-api/wham/usage")!
+    private static let dashboardAcceptLanguage = "en-US,en;q=0.9"
+    private static let dashboardUsageAPIURL = URL(string: "https://chatgpt.com/backend-api/wham/usage")!
 
     public init() {}
 
@@ -801,7 +801,7 @@ public struct OpenAIDashboardFetcher {
         let endpoints = [
             URL(string: "https://chatgpt.com/backend-api/me"),
             URL(string: "https://chatgpt.com/api/auth/session"),
-        ].compactMap(\.self)
+        ].compactMap { $0 }
 
         for url in endpoints {
             let remaining = deadline.map { self.remainingTimeout(until: $0) } ?? 2

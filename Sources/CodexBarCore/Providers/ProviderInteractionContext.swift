@@ -22,7 +22,6 @@ public enum ProviderRefreshRequestContext {
     @TaskLocal public static var id: UUID?
 
     public static func withNewRequest<T>(
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         // Keep the nontrivial UUID value in the async frame. Passing UUID() directly to

@@ -21,7 +21,7 @@ struct CombinedBurnDownWidgetView: View {
                 self.emptyState
             }
         }
-        .containerBackground(for: .widget) {
+        .codexBarWidgetContainerBackground {
             BurnWidgetBackground()
         }
     }

@@ -426,7 +426,7 @@ struct CodexConsumerProjection {
         let slottedWindows: [(RateLane, RateWindow)] = [
             self.classifyRateWindow(snapshot.primary, slot: .primary),
             self.classifyRateWindow(snapshot.secondary, slot: .secondary),
-        ].compactMap(\.self)
+        ].compactMap { $0 }
 
         for (lane, window) in slottedWindows {
             windowsByLane[lane] = window
@@ -443,7 +443,7 @@ struct CodexConsumerProjection {
         let slottedLanes = [
             self.classifyRateWindow(snapshot.primary, slot: .primary)?.0,
             self.classifyRateWindow(snapshot.secondary, slot: .secondary)?.0,
-        ].compactMap(\.self)
+        ].compactMap { $0 }
 
         var visible: [RateLane] = []
         for lane in slottedLanes where rateWindowsByLane[lane] != nil && !visible.contains(lane) {

@@ -296,7 +296,10 @@ extension CodexBarCLI {
             }
         }
         if let first = dash.creditEvents.first {
-            let day = first.date.formatted(date: .abbreviated, time: .omitted)
+            let formatter = DateFormatter()
+            formatter.dateStyle = .medium
+            formatter.timeStyle = .none
+            let day = formatter.string(from: first.date)
             lines.append("Web history: \(dash.creditEvents.count) events (latest \(day))")
         } else {
             lines.append("Web history: none")

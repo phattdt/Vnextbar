@@ -11,7 +11,7 @@ final class NavigationDelegate: NSObject, WKNavigationDelegate {
     private var timeoutWorkItem: DispatchWorkItem?
     private var postCommitWorkItem: DispatchWorkItem?
     static var associationKey: UInt8 = 0
-    nonisolated static let postCommitSuccessDelay: TimeInterval = 0.75
+    static let postCommitSuccessDelay: TimeInterval = 0.75
 
     init(completion: @escaping (Result<Void, Error>) -> Void) {
         self.completion = completion

@@ -141,21 +141,21 @@ public enum CookieHeaderCache {
     private static let legacyMutationLock = NSLock()
     private static let conditionalMutationGateLock = NSLock()
     private static let refreshReadSuppressionLock = NSLock()
-    private nonisolated(unsafe) static var refreshReadSuppressions:
+    private static var refreshReadSuppressions:
         [UUID: CookieRefreshSuppressionState] = [:]
     private struct ConditionalMutationGateState {
         var generation: UInt64 = 0
         var activeTokens: Set<UUID> = []
     }
 
-    private nonisolated(unsafe) static var conditionalMutationGates: [
+    private static var conditionalMutationGates: [
         KeychainCacheStore.Key: ConditionalMutationGateState
     ] = [:]
     private static let displayCacheLock = NSLock()
-    private nonisolated(unsafe) static var displayCache: [KeychainCacheStore.Key: DisplaySnapshot] = [:]
-    private nonisolated(unsafe) static var displayGenerations: [KeychainCacheStore.Key: UInt64] = [:]
-    private nonisolated(unsafe) static var displayRevalidationsInFlight: Set<KeychainCacheStore.Key> = []
-    private nonisolated(unsafe) static var legacyMigrationsInFlight: Set<UsageProvider> = []
+    private static var displayCache: [KeychainCacheStore.Key: DisplaySnapshot] = [:]
+    private static var displayGenerations: [KeychainCacheStore.Key: UInt64] = [:]
+    private static var displayRevalidationsInFlight: Set<KeychainCacheStore.Key> = []
+    private static var legacyMigrationsInFlight: Set<UsageProvider> = []
     private static let displayStalenessInterval: TimeInterval = 30
     private static let displayUnavailableRetryInterval: TimeInterval = 1
     #if DEBUG
@@ -808,7 +808,6 @@ public enum CookieHeaderCache {
 
     static func withLegacyBaseURLOverrideForTesting<T>(
         _ url: URL?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskLegacyBaseURLOverride.withValue(url) {

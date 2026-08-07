@@ -1363,7 +1363,7 @@ enum CostUsageScanner {
                 self.cachedFiles.removeValue(forKey: path)
                 self.cachedFiles.removeValue(forKey: standardizedPath)
             }
-            for sessionId in Set([previousSessionId, usage?.sessionId].compactMap(\.self)) {
+            for sessionId in Set([previousSessionId, usage?.sessionId].compactMap { $0 }) {
                 self.snapshotResolutions.removeValue(forKey: sessionId)
                 self.resolvedDependencyKeys.removeValue(forKey: sessionId)
             }
@@ -4649,10 +4649,10 @@ enum CostUsageScanner {
             let shouldRetainWiderWindow = !options.forceRescan && !plan.pricingChanged && !plan
                 .priorityMetadataChanged && !plan.needsTurnIDCacheMigration && !plan.needsProjectMetadataMigration
             let retainedSinceKey = shouldRetainWiderWindow
-                ? [cachedSinceKey, range.scanSinceKey].compactMap(\.self).min() ?? range.scanSinceKey
+                ? [cachedSinceKey, range.scanSinceKey].compactMap { $0 }.min() ?? range.scanSinceKey
                 : range.scanSinceKey
             let retainedUntilKey = shouldRetainWiderWindow
-                ? [cachedUntilKey, range.scanUntilKey].compactMap(\.self).max() ?? range.scanUntilKey
+                ? [cachedUntilKey, range.scanUntilKey].compactMap { $0 }.max() ?? range.scanUntilKey
                 : range.scanUntilKey
             Self.pruneDays(cache: &cache, sinceKey: retainedSinceKey, untilKey: retainedUntilKey)
             cache.roots = plan.rootsFingerprint

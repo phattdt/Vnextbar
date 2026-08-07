@@ -66,7 +66,7 @@ public enum ClaudeOAuthCredentialsStore {
     }
 
     private static let promptAttemptOutcomeLock = NSLock()
-    private nonisolated(unsafe) static var lastPromptAttemptOutcome: PromptAttemptOutcome?
+    private static var lastPromptAttemptOutcome: PromptAttemptOutcome?
 
     private static func readPromptAttemptOutcome() -> PromptAttemptOutcome? {
         self.promptAttemptOutcomeLock.withLock { self.lastPromptAttemptOutcome }
@@ -93,7 +93,7 @@ public enum ClaudeOAuthCredentialsStore {
             domain: "com.steipete.codexbar",
             key: ClaudeOAuthCredentialsStore.pendingCodexBarOAuthKeychainCacheClearKey)
     private static let claudeKeychainChangeCheckLock = NSLock()
-    private nonisolated(unsafe) static var lastClaudeKeychainChangeCheckAt: Date?
+    private static var lastClaudeKeychainChangeCheckAt: Date?
     private static let claudeKeychainChangeCheckMinimumInterval: TimeInterval = 60
     private static let reauthenticateHint = "Run `claude` to re-authenticate."
 
@@ -171,9 +171,9 @@ public enum ClaudeOAuthCredentialsStore {
     #endif
     // In-memory cache (nonisolated for synchronous access)
     private static let memoryCacheLock = NSLock()
-    private nonisolated(unsafe) static var cachedCredentialRecord: ClaudeOAuthCredentialRecord?
-    private nonisolated(unsafe) static var cacheTimestamp: Date?
-    private nonisolated(unsafe) static var cachedProfileIdentifier: String?
+    private static var cachedCredentialRecord: ClaudeOAuthCredentialRecord?
+    private static var cacheTimestamp: Date?
+    private static var cachedProfileIdentifier: String?
     private static let memoryCacheValidityDuration: TimeInterval = 1800
 
     private static func readMemoryCache()

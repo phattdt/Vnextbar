@@ -1,6 +1,6 @@
 import CodexBarCore
+import Combine
 import Foundation
-import Observation
 
 struct AgentSessionRemoteRefreshGate {
     private(set) var generation = 0
@@ -30,23 +30,22 @@ struct AgentSessionRemoteRefreshGate {
 }
 
 @MainActor
-@Observable
-final class AgentSessionsStore {
+final class AgentSessionsStore: ObservableObject {
     typealias LocalScan = @Sendable (_ includeFileOnlySessions: Bool) async -> [AgentSession]
 
     private let settings: SettingsStore
     private let localScan: LocalScan
     private let remoteFetcher: RemoteSessionFetcher
-    @ObservationIgnored private var localRefreshTask: Task<Void, Never>?
-    @ObservationIgnored private var remoteRefreshTask: Task<Void, Never>?
-    @ObservationIgnored private var localRefreshInFlight = false
-    @ObservationIgnored private var remoteRefreshGate = AgentSessionRemoteRefreshGate()
-    @ObservationIgnored var onUpdate: (@MainActor () -> Void)?
+    private var localRefreshTask: Task<Void, Never>?
+    private var remoteRefreshTask: Task<Void, Never>?
+    private var localRefreshInFlight = false
+    private var remoteRefreshGate = AgentSessionRemoteRefreshGate()
+    var onUpdate: (@MainActor () -> Void)?
 
-    private(set) var localSessions: [AgentSession] = []
-    private(set) var remoteHosts: [RemoteSessionHostResult] = []
-    private(set) var lastUpdatedAt: Date?
-    private(set) var latestLocalActivityAt: Date?
+    @Published private(set) var localSessions: [AgentSession] = []
+    @Published private(set) var remoteHosts: [RemoteSessionHostResult] = []
+    @Published private(set) var lastUpdatedAt: Date?
+    @Published private(set) var latestLocalActivityAt: Date?
 
     init(
         settings: SettingsStore,

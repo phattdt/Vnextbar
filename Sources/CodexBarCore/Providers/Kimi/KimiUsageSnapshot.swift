@@ -143,7 +143,7 @@ extension KimiUsageSnapshot {
             return NamedRateWindow(id: "kimi-code-7d", title: "Code 7-day", window: window)
         }
 
-        let extraRateWindows = [monthlyWindow, subscriptionCodeWeeklyWindow].compactMap(\.self)
+        let extraRateWindows = [monthlyWindow, subscriptionCodeWeeklyWindow].compactMap { $0 }
 
         let identity = ProviderIdentitySnapshot(
             providerID: .kimi,

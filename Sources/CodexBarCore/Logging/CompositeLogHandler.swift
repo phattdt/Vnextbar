@@ -33,8 +33,30 @@ struct CompositeLogHandler: LogHandler {
         }
     }
 
-    func log(event: LogEvent) {
-        self.primary.log(event: event)
-        self.secondary.log(event: event)
+    func log(
+        level: Logger.Level,
+        message: Logger.Message,
+        metadata: Logger.Metadata?,
+        source: String,
+        file: String,
+        function: String,
+        line: UInt)
+    {
+        self.primary.log(
+            level: level,
+            message: message,
+            metadata: metadata,
+            source: source,
+            file: file,
+            function: function,
+            line: line)
+        self.secondary.log(
+            level: level,
+            message: message,
+            metadata: metadata,
+            source: source,
+            file: file,
+            function: function,
+            line: line)
     }
 }

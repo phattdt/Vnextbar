@@ -111,7 +111,7 @@ public enum ClaudeOAuthKeychainPromptPreference {
             return domain
         }
 
-        let candidates = [bundleURL, executableURL, invocationURL].compactMap(\.self)
+        let candidates = [bundleURL, executableURL, invocationURL].compactMap { $0 }
         var visitedPaths = Set<String>()
         for candidate in candidates {
             var current = candidate.standardizedFileURL.resolvingSymlinksInPath()
@@ -157,7 +157,6 @@ public enum ClaudeOAuthKeychainPromptPreference {
 
     public static func withTaskOverrideForTesting<T>(
         _ mode: ClaudeOAuthKeychainPromptMode?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskOverride.withValue(mode) {

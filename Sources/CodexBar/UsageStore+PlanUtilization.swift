@@ -2,17 +2,17 @@ import CodexBarCore
 import Foundation
 
 extension UsageStore {
-    nonisolated static let sessionLimitResetDetectorDefaultsKey = "sessionLimitResetDetectorStates"
-    private nonisolated static let weeklyLimitResetDetectorDefaultsKey = "weeklyLimitResetDetectorStates"
-    private nonisolated static let claudeOAuthAccountUuidMapDefaultsKey = "ClaudeOAuthHistoryOwnerAccountUuidMapV2"
-    private nonisolated static let claudeOAuthAccountUuidMapLegacyDefaultsKey =
+    static let sessionLimitResetDetectorDefaultsKey = "sessionLimitResetDetectorStates"
+    private static let weeklyLimitResetDetectorDefaultsKey = "weeklyLimitResetDetectorStates"
+    private static let claudeOAuthAccountUuidMapDefaultsKey = "ClaudeOAuthHistoryOwnerAccountUuidMapV2"
+    private static let claudeOAuthAccountUuidMapLegacyDefaultsKey =
         "ClaudeOAuthHistoryOwnerAccountUuidMapV1"
-    private nonisolated static let claudeOAuthAccountCandidateMapDefaultsKey =
+    private static let claudeOAuthAccountCandidateMapDefaultsKey =
         "ClaudeOAuthHistoryOwnerAccountCandidateMapV1"
-    nonisolated static let sessionWindowMinutes = 5 * 60
-    nonisolated static let weeklyWindowMinutes = 7 * 24 * 60
-    nonisolated static let planUtilizationUnscopedPreferredKey = "__unscoped__"
-    private nonisolated static let claudeOAuthPlanUtilizationAccountKeyPrefix = "__claude_oauth__:"
+    static let sessionWindowMinutes = 5 * 60
+    static let weeklyWindowMinutes = 7 * 24 * 60
+    static let planUtilizationUnscopedPreferredKey = "__unscoped__"
+    private static let claudeOAuthPlanUtilizationAccountKeyPrefix = "__claude_oauth__:"
 
     func supportsPlanUtilizationHistory(for provider: UsageProvider) -> Bool {
         if ProviderDescriptorRegistry.descriptor(for: provider).history.alwaysTracksPlanUtilization {
@@ -30,9 +30,9 @@ extension UsageStore {
             capturedAt: snapshot.updatedAt).isEmpty
     }
 
-    private nonisolated static let planUtilizationMinSampleIntervalSeconds: TimeInterval = 60 * 60
-    private nonisolated static let planUtilizationResetEquivalenceToleranceSeconds: TimeInterval = 2 * 60
-    private nonisolated static let planUtilizationMaxSamples: Int = 24 * 730
+    private static let planUtilizationMinSampleIntervalSeconds: TimeInterval = 60 * 60
+    private static let planUtilizationResetEquivalenceToleranceSeconds: TimeInterval = 2 * 60
+    private static let planUtilizationMaxSamples: Int = 24 * 730
 
     private struct PlanUtilizationSeriesKey: Hashable {
         let name: PlanUtilizationSeriesName
@@ -455,7 +455,7 @@ extension UsageStore {
         return self.updatedPlanUtilizationHistories(existingHistories: existingHistories, samples: normalized)
     }
 
-    nonisolated static var _planUtilizationMaxSamplesForTesting: Int {
+    static var _planUtilizationMaxSamplesForTesting: Int {
         self.planUtilizationMaxSamples
     }
 
@@ -1460,7 +1460,7 @@ extension UsageStore {
         else {
             return nil
         }
-        let allHistories = providerBuckets.unscoped + providerBuckets.accounts.values.flatMap(\.self)
+        let allHistories = providerBuckets.unscoped + providerBuckets.accounts.values.flatMap { $0 }
         let expansionMinutes = allHistories.map(\.windowMinutes).max() ?? 0
         let expansion = TimeInterval(expansionMinutes) * 60
         return lowerBound.addingTimeInterval(-expansion)...upperBound.addingTimeInterval(expansion)

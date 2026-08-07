@@ -85,7 +85,7 @@ public enum ReplayEngine {
             .filter { $0.kind == .decision }
             .map { record in
                 let activityDates = [record.codexActivitySeconds, record.claudeActivitySeconds]
-                    .compactMap(\.self)
+                    .compactMap { $0 }
                     .map { record.timestamp.addingTimeInterval(-max(0, $0)) }
                 return ActivityObservation(
                     timestamp: record.timestamp,

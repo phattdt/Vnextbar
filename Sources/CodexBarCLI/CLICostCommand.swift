@@ -167,7 +167,7 @@ extension CodexBarCLI {
 
         let hintLine = Self.costEstimateHint(provider: provider)
         return [header, todayLine, monthLine, meteredLine, hintLine]
-            .compactMap(\.self)
+            .compactMap { $0 }
             .joined(separator: "\n")
     }
 

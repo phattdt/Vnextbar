@@ -44,7 +44,7 @@ public enum KeychainPromptHandler {
     }
 
     @TaskLocal private static var taskHandlerStore: HandlerStore?
-    public nonisolated(unsafe) static var handler: ((KeychainPromptContext) -> Void)?
+    public static var handler: ((KeychainPromptContext) -> Void)?
 
     public static func notify(_ context: KeychainPromptContext) {
         _ = self.notifyIfHandled(context)
@@ -120,7 +120,6 @@ public enum KeychainAccessPreflight {
 
     static func withCheckGenericPasswordOverrideForTesting<T>(
         _ override: ((String, String?) -> Outcome)?,
-        isolation _: isolated (any Actor)? = #isolation,
         operation: () async throws -> T) async rethrows -> T
     {
         try await self.$taskCheckGenericPasswordOverrideStore.withValue(
@@ -297,7 +296,7 @@ public enum KeychainAccessPreflight {
         SecTrustedApplication,
         UnsafePointer<CChar>) -> OSStatus
 
-    private nonisolated(unsafe) static let securityFrameworkHandle: UnsafeMutableRawPointer? = dlopen(
+    private static let securityFrameworkHandle: UnsafeMutableRawPointer? = dlopen(
         "/System/Library/Frameworks/Security.framework/Security",
         RTLD_NOW)
 
