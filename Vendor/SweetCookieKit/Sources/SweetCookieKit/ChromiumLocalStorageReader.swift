@@ -249,7 +249,7 @@ public enum ChromiumLocalStorageReader {
     }
 
     private static func pickBestValue(_ first: String?, _ second: String?) -> String? {
-        let candidates = [first, second].compactMap(\.self).filter { !$0.isEmpty }
+        let candidates = [first, second].compactMap { $0 }.filter { !$0.isEmpty }
         guard let best = candidates.max(by: { $0.count < $1.count }) else { return nil }
         return best
     }
