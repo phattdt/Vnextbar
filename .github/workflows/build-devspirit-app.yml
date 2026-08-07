@@ -44,7 +44,28 @@ jobs:
         env:
           ARCHES: x86_64
           CODEXBAR_SIGNING: adhoc
-        run: ./Scripts/package_app.sh release
+        run: |
+          set +e
+          ./Scripts/package_app.sh release 2>&1 | tee package-app.log
+          package_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$package_status" -ne 0 ]]; then
+            diagnostic="$(tail -n 80 package-app.log)"
+            diagnostic="${diagnostic//'%'/'%25'}"
+            diagnostic="${diagnostic//$'\r'/'%0D'}"
+            diagnostic="${diagnostic//$'\n'/'%0A'}"
+            echo "::error title=DevSpirit packaging failed::$diagnostic"
+            exit "$package_status"
+          fi
+
+      - name: Upload failure log
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Vnextbar-build-log
+          path: package-app.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Create downloadable ZIP
         shell: bash
