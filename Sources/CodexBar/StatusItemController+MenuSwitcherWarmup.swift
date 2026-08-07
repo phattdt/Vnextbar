@@ -21,13 +21,11 @@ extension StatusItemController {
         let timer = Timer(
             timeInterval: Self.mergedSwitcherWarmupDelaySeconds,
             repeats: false)
-        { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.mergedSwitcherWarmupTimer = nil
-                guard let menu = self.openMenus[menuKey] else { return }
-                self.warmMergedSwitcherSiblingContent(in: menu)
-            }
+        { @MainActor [weak self] _ in
+            guard let self else { return }
+            self.mergedSwitcherWarmupTimer = nil
+            guard let menu = self.openMenus[menuKey] else { return }
+            self.warmMergedSwitcherSiblingContent(in: menu)
         }
         RunLoop.main.add(timer, forMode: .common)
         self.mergedSwitcherWarmupTimer = timer

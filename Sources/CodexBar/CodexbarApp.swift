@@ -435,11 +435,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await CurrencyExchange.shared.fetchLatestRatesIfNeeded(
                 preferredCurrencyCode: settings.preferredCurrencyCode)
         }
-        KeyboardShortcuts.onKeyUp(for: .openMenu) { [weak self] in
+        KeyboardShortcuts.onKeyUp(for: .openMenu) { @MainActor [weak self] in
             // KeyboardShortcuts dispatches both normal and menu-tracking hotkeys on the main event loop.
-            MainActor.assumeIsolated {
-                self?.statusController?.openMenuFromShortcut()
-            }
+            self?.statusController?.openMenuFromShortcut()
         }
         if !self.hasInstalledLimitResetObservers {
             NotificationCenter.default.addObserver(
@@ -615,14 +613,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: .codexbarDebugSimulateMemoryPressure,
             object: nil,
             queue: .main)
-        { [weak self] notification in
+        { @MainActor [weak self] notification in
             let rawLevel = notification.userInfo?["level"] as? String
             let shouldSeedCaches = notification.userInfo?["seedCaches"] as? String == "1"
-            MainActor.assumeIsolated {
-                self?.handleDebugMemoryPressureNotification(
-                    rawLevel: rawLevel,
-                    shouldSeedCaches: shouldSeedCaches)
-            }
+            self?.handleDebugMemoryPressureNotification(
+                rawLevel: rawLevel,
+                shouldSeedCaches: shouldSeedCaches)
         }
     }
 

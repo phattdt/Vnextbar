@@ -114,40 +114,42 @@ final class ProviderSwitcherShortcutEventMonitor {
             CFRunLoopActivity.beforeSources.rawValue,
             true,
             0)
-        { [events, peekGate, callback, trackingState] _, _ in
-            MainActor.assumeIsolated {
-                guard trackingState.isTrackingActive else { return }
-                guard peekGate.shouldPeek() else { return }
-                var foundEvent = false
-                var blockedByUnhandledEvent = false
-                while let event = NSApp.nextEvent(
+        { @MainActor [events, peekGate, callback, trackingState] _, _ in
+            guard trackingState.isTrackingActive else { return }
+            guard peekGate.shouldPeek() else { return }
+            var foundEvent = false
+            var blockedByUnhandledEvent = false
+            while let event = NSApp.nextEvent(
+                matching: events,
+                until: .distantPast,
+                inMode: Self.peekMode,
+                dequeue: false)
+            {
+                foundEvent = true
+                peekGate.observe(event)
+                guard callback(event) else {
+                    blockedByUnhandledEvent = true
+                    break
+                }
+                _ = NSApp.nextEvent(
                     matching: events,
                     until: .distantPast,
                     inMode: Self.peekMode,
-                    dequeue: false)
-                {
-                    foundEvent = true
-                    peekGate.observe(event)
-                    guard callback(event) else {
-                        blockedByUnhandledEvent = true
-                        break
-                    }
-                    _ = NSApp.nextEvent(
-                        matching: events,
-                        until: .distantPast,
-                        inMode: Self.peekMode,
-                        dequeue: true)
-                }
-                if !blockedByUnhandledEvent {
-                    peekGate.observeQueueEmpty(afterFindingEvent: foundEvent)
-                }
+                    dequeue: true)
+            }
+            if !blockedByUnhandledEvent {
+                peekGate.observeQueueEmpty(afterFindingEvent: foundEvent)
             }
         }
     }
 
     deinit {
-        MainActor.assumeIsolated {
-            self.stop()
+        self.trackingState.isTrackingActive = false
+        if self.isActive {
+            CFRunLoopRemoveObserver(
+                CFRunLoopGetMain(),
+                self.observer,
+                CFRunLoopMode(RunLoop.Mode.eventTracking.rawValue as CFString))
         }
     }
 
@@ -163,10 +165,8 @@ final class ProviderSwitcherShortcutEventMonitor {
         // run-loop mode instead: it can only execute once the menu's tracking session is alive
         // and pumping the run loop, which keeps peeks away from menu setup.
         let trackingState = self.trackingState
-        RunLoop.main.perform(inModes: [.eventTracking]) {
-            MainActor.assumeIsolated {
-                trackingState.isTrackingActive = true
-            }
+        RunLoop.main.perform(inModes: [.eventTracking]) { @MainActor in
+            trackingState.isTrackingActive = true
         }
         CFRunLoopWakeUp(CFRunLoopGetMain())
     }
@@ -184,7 +184,6 @@ final class ProviderSwitcherShortcutEventMonitor {
 
 /// Tracks whether an `NSMenu` tracking session is currently alive, so the shortcut monitor
 /// only touches the event queue while AppKit is actually pumping it.
-@MainActor
 private final class ProviderSwitcherMenuTrackingState {
     var isTrackingActive = false
 }
@@ -216,10 +215,8 @@ enum ProviderSwitcherTrackingRunLoopScheduler {
             RunLoop.Mode.default.rawValue,
         ]
         for mode in modes {
-            CFRunLoopPerformBlock(runLoop, mode as CFString) {
-                MainActor.assumeIsolated {
-                    pending.run()
-                }
+            CFRunLoopPerformBlock(runLoop, mode as CFString) { @MainActor in
+                pending.run()
             }
         }
         CFRunLoopWakeUp(runLoop)

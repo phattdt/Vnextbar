@@ -1,6 +1,6 @@
 #if os(macOS)
 import Foundation
-import WebKit
+@preconcurrency import WebKit
 
 // MARK: - Navigation helper (revived from the old credits scraper)
 
@@ -20,10 +20,8 @@ final class NavigationDelegate: NSObject, WKNavigationDelegate {
     func armTimeout(seconds: TimeInterval) {
         self.timeoutWorkItem?.cancel()
         let delay = max(seconds, 0)
-        let workItem = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                self?.completeOnce(.failure(URLError(.timedOut)))
-            }
+        let workItem = DispatchWorkItem { @MainActor [weak self] in
+            self?.completeOnce(.failure(URLError(.timedOut)))
         }
         self.timeoutWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
@@ -40,10 +38,8 @@ final class NavigationDelegate: NSObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard !self.hasCompleted else { return }
         self.postCommitWorkItem?.cancel()
-        let workItem = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                self?.completeOnce(.success(()))
-            }
+        let workItem = DispatchWorkItem { @MainActor [weak self] in
+            self?.completeOnce(.success(()))
         }
         self.postCommitWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.postCommitSuccessDelay, execute: workItem)

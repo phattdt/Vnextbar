@@ -40,19 +40,15 @@ final class CloudSyncCoordinator {
             forName: .codexbarProviderConfigDidChange,
             object: self.settings,
             queue: .main)
-        { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.configurationDidChangeLocally()
-            }
+        { @MainActor [weak self] _ in
+            self?.configurationDidChangeLocally()
         }
         self.localFileConfigObserver = NotificationCenter.default.addObserver(
             forName: .codexbarLocalConfigFileDidChange,
             object: self.settings,
             queue: .main)
-        { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.configurationDidChangeLocally()
-            }
+        { @MainActor [weak self] _ in
+            self?.configurationDidChangeLocally()
         }
         self.snapshotObserver = NotificationCenter.default.addObserver(
             forName: .codexbarUsageSnapshotsDidChange,
@@ -69,10 +65,8 @@ final class CloudSyncCoordinator {
             forName: NSNotification.Name.CKAccountChanged,
             object: nil,
             queue: .main)
-        { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.scheduleResume(debounce: true)
-            }
+        { @MainActor [weak self] _ in
+            self?.scheduleResume(debounce: true)
         }
         Task { await self.engine.start(enabled: self.settings.iCloudSyncEnabled) }
     }

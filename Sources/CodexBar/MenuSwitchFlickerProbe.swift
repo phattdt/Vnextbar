@@ -224,10 +224,8 @@ enum MenuSwitchFlickerProbe {
             try? FileManager.default.createDirectory(
                 at: self.directory,
                 withIntermediateDirectories: true)
-            let timer = Timer(timeInterval: 0.008, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.tick()
-                }
+            let timer = Timer(timeInterval: 0.008, repeats: true) { @MainActor [weak self] _ in
+                self?.tick()
             }
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer

@@ -515,17 +515,15 @@ final class OpenAIDashboardWebViewCache {
         else { return }
 
         let generation = self.idlePruneGeneration
-        let workItem = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self, self.idlePruneGeneration == generation else { return }
-                self.idlePruneWorkItem = nil
-                #if DEBUG
-                self.idlePruneDeadlineForTesting = nil
-                #endif
-                let pruneTime = Date()
-                self.prune(now: pruneTime)
-                self.scheduleNextIdlePrune(now: pruneTime)
-            }
+        let workItem = DispatchWorkItem { @MainActor [weak self] in
+            guard let self, self.idlePruneGeneration == generation else { return }
+            self.idlePruneWorkItem = nil
+            #if DEBUG
+            self.idlePruneDeadlineForTesting = nil
+            #endif
+            let pruneTime = Date()
+            self.prune(now: pruneTime)
+            self.scheduleNextIdlePrune(now: pruneTime)
         }
         self.idlePruneWorkItem = workItem
         #if DEBUG
@@ -682,10 +680,8 @@ final class OpenAIDashboardWebViewCache {
         expiresAt: Date)
     {
         let delay = max(0, expiresAt.timeIntervalSinceNow)
-        let workItem = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                self?.expirePreservedPageIfNeeded(for: key, expectedExpiry: expiresAt)
-            }
+        let workItem = DispatchWorkItem { @MainActor [weak self] in
+            self?.expirePreservedPageIfNeeded(for: key, expectedExpiry: expiresAt)
         }
         entry.setPreservedPageExpiryWorkItem(workItem)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)

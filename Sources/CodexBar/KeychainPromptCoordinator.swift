@@ -180,19 +180,16 @@ enum KeychainPromptCoordinator {
         defer { self.promptLock.unlock() }
 
         if Thread.isMainThread {
-            MainActor.assumeIsolated {
-                self.showAlert(model)
-            }
+            self.showAlert(model)
             return
         }
         DispatchQueue.main.sync {
-            MainActor.assumeIsolated {
-                self.showAlert(model)
-            }
+            self.showAlert(model)
         }
     }
 
-    @MainActor
+    // The caller synchronously marshals this function onto the main queue on macOS 13.
+    @MainActor(unsafe)
     private static func showAlert(_ model: KeychainPromptAlertModel) {
         let alert = NSAlert()
         alert.messageText = model.title
