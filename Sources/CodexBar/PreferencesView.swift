@@ -69,7 +69,8 @@ struct PreferencesView: View {
         min(max(self.sidebarWidth, SettingsPane.sidebarMinWidth), SettingsPane.sidebarMaxWidth)
     }
 
-    init(
+    @MainActor
+    convenience init(
         settings: SettingsStore,
         store: UsageStore,
         cloudSyncState: CloudSyncState = CloudSyncState(),
@@ -153,7 +154,7 @@ struct PreferencesView: View {
             .ignoresSafeArea()
         #if compiler(>=6.0)
         if #available(macOS 15.0, *) {
-            handle.pointerStyle(.columnResize)
+            handle.cursor(.resizeLeftRight)
         } else {
             handle
         }
@@ -236,10 +237,10 @@ enum SettingsWindowAppearance {
     typealias ResetAction = @MainActor @Sendable () -> Void
     typealias ResetScheduler = @MainActor @Sendable (@escaping ResetAction) -> Void
 
-    static func refresh(
+    static @MainActor func refresh(
         _ window: NSWindow,
-        application: NSApplication,
-        scheduleReset: ResetScheduler)
+        application: NSApplication = NSApp,
+        scheduleReset: @escaping ResetScheduler = self.scheduleReset)
     {
         SettingsWindowSizing.enforceMinimumSize(window)
         window.appearanceSource = application
@@ -253,14 +254,6 @@ enum SettingsWindowAppearance {
             window?.appearance = nil
             window?.viewsNeedDisplay = true
         }
-    }
-
-    static func refresh(_ window: NSWindow) {
-        self.refresh(window, application: NSApp, scheduleReset: self.scheduleReset)
-    }
-
-    static func refresh(_ window: NSWindow, scheduleReset: @escaping ResetScheduler) {
-        self.refresh(window, application: NSApp, scheduleReset: scheduleReset)
     }
 
     static func scheduleReset(_ action: @escaping ResetAction) {

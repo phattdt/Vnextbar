@@ -151,7 +151,7 @@ enum MenuBarMetricWindowResolver {
             familyBlocked[family, default: false] =
                 familyBlocked[family, default: false] || row.window.usedPercent >= 100
         }
-        return !familyBlocked.isEmpty && familyBlocked.values.allSatisfy(\.self)
+        return !familyBlocked.isEmpty && familyBlocked.values.allSatisfy { $0 }
     }
 
     private static let antigravitySupportedQuotaCadences: Set<Int> = [300, 10080]

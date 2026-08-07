@@ -804,7 +804,7 @@ struct PlanUtilizationHistoryChartMenuView: View {
             return
         }
 
-        guard let plotAnchor = proxy.plotFrame else { return }
+        guard let plotAnchor = proxy.plotAreaFrame else { return }
         let plotFrame = geo[plotAnchor]
         guard plotFrame.contains(location) else {
             if self.selectedPointID != nil {

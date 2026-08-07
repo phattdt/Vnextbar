@@ -112,7 +112,11 @@ final class MenuBarLayoutRenderer {
 
     private let cache: MenuBarLayoutTitleCache
 
-    init(cache: MenuBarLayoutTitleCache = MenuBarLayoutTitleCache()) {
+    convenience init() {
+        self.init(cache: MenuBarLayoutTitleCache())
+    }
+
+    init(cache: MenuBarLayoutTitleCache) {
         self.cache = cache
     }
 

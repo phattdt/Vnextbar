@@ -55,9 +55,13 @@ struct SettingsWindowOpener {
 }
 
 struct HiddenWindowView: View {
+    #if compiler(>=6.0)
     @Environment(\.openSettings) private var openSettings
+    #endif
 
+    @ViewBuilder
     var body: some View {
+        #if compiler(>=6.0)
         Color.clear
             .frame(width: 20, height: 20)
             .background(KeepaliveWindowConfigurator())
@@ -73,6 +77,16 @@ struct HiddenWindowView: View {
                     KeychainMigration.migrateIfNeeded()
                 }.value
             }
+        #else
+        Color.clear
+            .frame(width: 20, height: 20)
+            .background(KeepaliveWindowConfigurator())
+            .task {
+                await Task.detached(priority: .userInitiated) {
+                    KeychainMigration.migrateIfNeeded()
+                }.value
+            }
+        #endif
     }
 }
 
@@ -87,9 +101,20 @@ struct KeepaliveWindowConfigurator: NSViewRepresentable {
 
 @MainActor
 final class KeepaliveWindowConfiguratorView: NSView {
-    private let windowProvider: (NSView) -> NSWindow?
+    private typealias WindowProvider = @MainActor (NSView) -> NSWindow?
 
-    init(windowProvider: @escaping (NSView) -> NSWindow? = { $0.window }) {
+    private let windowProvider: WindowProvider
+
+    override init(frame frameRect: NSRect) {
+        self.windowProvider = { $0.window }
+        super.init(frame: frameRect)
+    }
+
+    convenience init() {
+        self.init(frame: .zero)
+    }
+
+    init(windowProvider: @escaping WindowProvider) {
         self.windowProvider = windowProvider
         super.init(frame: .zero)
     }

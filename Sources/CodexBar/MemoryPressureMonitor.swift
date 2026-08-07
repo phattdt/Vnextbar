@@ -3,7 +3,7 @@ import Dispatch
 import Foundation
 
 @MainActor
-struct MemoryPressureCacheTrimSummary: Equatable {
+struct MemoryPressureCacheTrimSummary {
     var menuCardHeights = 0
     var menuWidths = 0
     var mergedSwitcherSelections = 0

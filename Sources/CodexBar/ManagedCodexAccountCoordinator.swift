@@ -19,7 +19,7 @@ final class ManagedCodexAccountCoordinator: ObservableObject {
         self.isAuthenticatingManagedAccount || self.isRemovingManagedAccount
     }
 
-    convenience init() {
+    nonisolated convenience init() {
         self.init(service: ManagedCodexAccountService())
     }
 
