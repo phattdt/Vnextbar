@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import CodexBarCore
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers

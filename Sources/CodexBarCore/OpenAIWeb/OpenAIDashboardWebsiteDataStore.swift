@@ -32,8 +32,15 @@ public enum OpenAIDashboardWebsiteDataStore {
             return cached
         }
 
-        let id = Self.identifier(forStorageKey: storageKey)
-        let store = WKWebsiteDataStore(forIdentifier: id)
+        let store: WKWebsiteDataStore
+        if #available(macOS 14.0, *) {
+            let id = Self.identifier(forStorageKey: storageKey)
+            store = WKWebsiteDataStore(forIdentifier: id)
+        } else {
+            // macOS 13 cannot create persistent data stores by identifier.
+            // Keep dashboard access working there using WebKit's shared store.
+            store = .default()
+        }
         self.cachedStores[storageKey] = store
         return store
     }
