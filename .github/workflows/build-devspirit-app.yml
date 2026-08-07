@@ -56,7 +56,10 @@ jobs:
           package_status=${PIPESTATUS[0]}
           set -e
           if [[ "$package_status" -ne 0 ]]; then
-            diagnostic="$(tail -n 80 package-app.log)"
+            diagnostic="$(grep -E -B 2 -A 5 '(^|[[:space:]])(error:|fatal error:|ERROR:)' package-app.log | tail -n 120 || true)"
+            if [[ -z "$diagnostic" ]]; then
+              diagnostic="$(tail -n 40 package-app.log)"
+            fi
             diagnostic="${diagnostic//'%'/'%25'}"
             diagnostic="${diagnostic//$'\r'/'%0D'}"
             diagnostic="${diagnostic//$'\n'/'%0A'}"
